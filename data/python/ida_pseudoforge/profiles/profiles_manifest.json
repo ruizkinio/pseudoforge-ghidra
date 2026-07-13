@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "kernel_api.json": {
+      "profile_kind": "kernel_api",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "B0D22A9F57C56BFA8DEA4D6E997DCDC9F338071223665F0FCC00A4D6D0D38D64",
+      "counts": {
+        "aliases": 19865,
+        "enums": 1760,
+        "functions": 3501,
+        "macros": 58251,
+        "structures": 8354,
+        "symbols": 93592
+      }
+    },
+    "kernel_functions.json": {
+      "profile_kind": "kernel_api_functions",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "405A86E5C26DAD39AF8CD297920B1AF3D52229EA3FA9E95580963745B8BB4045",
+      "counts": {
+        "functions": 3501
+      }
+    },
+    "kernel_enums.json": {
+      "profile_kind": "kernel_api_enums",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "15D9BCACE175D0409BAF4724B1A0AA92E5F487B953A5F26057070DE53DBAFF00",
+      "counts": {
+        "enums": 1760
+      }
+    },
+    "kernel_structures.json": {
+      "profile_kind": "kernel_api_structures",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "716E75FA6B41C06AEA53B2C3B2E9505A6AC3FE60D6E7572926265A7C69411514",
+      "counts": {
+        "structures": 8354
+      }
+    },
+    "kernel_aliases.json": {
+      "profile_kind": "kernel_api_aliases",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "D22B9589FA7AA67A4D545BB11BEC42A36324ABFD41DA1A720D1634A9BDB058BE",
+      "counts": {
+        "aliases": 19865
+      }
+    },
+    "kernel_macros.json": {
+      "profile_kind": "kernel_api_macros",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "A77C5E01EABC24A11663E695CF778782B02ECD9A01FE4D3F1C741112DFA1855C",
+      "counts": {
+        "macros": 58251
+      }
+    },
+    "kernel_symbol_index.json": {
+      "profile_kind": "kernel_api_symbols",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "751391C7E9BEB46A73D169B8156FDBA9F6F46D9D368A1762B8BA361B03996FCD",
+      "counts": {
+        "symbols": 93592
+      }
+    },
+    "kernel_indices.json": {
+      "profile_kind": "kernel_api_indices",
+      "source": "WDK km/shared headers",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_kernel_api_profile.py",
+      "sha256": "04074127567AEC2145EBF0177A16461C1CC8EA0E50AF41C948D8FC545AF1051C",
+      "counts": {
+        "function_prefixes": 10,
+        "headers": 436,
+        "rewrite_functions": 258
+      }
+    },
+    "kernel_api_overrides.json": {
+      "profile_kind": "kernel_api_overrides",
+      "source": "PseudoForge curated private-wrapper and parameter semantic overrides",
+      "source_version": "10.0.26100.0",
+      "sha256": "E8F137FC12A20E06F514BB9FDEBAB7256CC31B18130178DDFDCB789A100CD43B"
+    },
+    "callee_contracts.json": {
+      "profile_kind": "callee_contracts",
+      "source": "PseudoForge curated internal helper and thunk callee contracts",
+      "schema": "pseudoforge_callee_contracts_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "014D81C813E458FD3D9EE207B7EC0814667B9700C7A7BB6FA4523DC413E8F27F",
+      "counts": {
+        "contracts": 4
+      }
+    },
+    "contracts/win_user_api_contracts.json": {
+      "profile_kind": "contract_pack",
+      "source": "PseudoForge curated Win32 user-mode API contract pack",
+      "schema": "pseudoforge_contract_pack_v1",
+      "source_version": "2026-06-30",
+      "counts": {
+        "contracts": 6
+      }
+    },
+    "contracts/linux_user_api_contracts.json": {
+      "profile_kind": "contract_pack",
+      "source": "PseudoForge curated POSIX/libc userland API contract pack",
+      "schema": "pseudoforge_contract_pack_v1",
+      "source_version": "2026-06-30",
+      "counts": {
+        "contracts": 9
+      }
+    },
+    "direct_call_result_layout_hints.json": {
+      "profile_kind": "direct_call_result_layout_hints",
+      "source": "PseudoForge curated report-only direct call-result layout hints",
+      "schema": "pseudoforge_direct_call_result_layout_hints_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "DC36AA391BCE7E4853C6A82CC7800CCE31C2DF2BAD941DB4D32C9CA5A1F9E119",
+      "counts": {
+        "hints": 2
+      }
+    },
+    "domain_identity.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated deterministic domain structure identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "sha256": "393B50A5D494E7BBB03FA36DC335FDC9DC01A4DFF7F32AC3A46DE36B5C8B736E",
+      "counts": {
+        "profiles": 3
+      }
+    },
+    "subsystem_identity_index.json": {
+      "profile_kind": "subsystem_identity_index",
+      "source": "PseudoForge curated packaged subsystem identity index",
+      "schema": "subsystem_identity_index_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "20B1B1678D6ACA0156CD1117D9EC5092FA539908D93FA38732D7D891000831B1",
+      "counts": {
+        "entries": 23
+      }
+    },
+    "domain_identity/object_manager.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl Object Manager role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "9EB41D667AF4F19A965FBCF4CD476CE4313293B49ED96422A31BF8CC7377BFD8",
+      "counts": {
+        "profiles": 12
+      }
+    },
+    "domain_identity/alpc_port.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl ALPC port/message/resource/security role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "7125FAB661AD5B095F411007D9CC6207C8B566E89399C9C7029A34C38BD00162",
+      "counts": {
+        "profiles": 27
+      }
+    },
+    "domain_identity/compression_xpress.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl Xpress compression role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "3207D5BB6CEEE3D024DA1EEDC8C4DA3F642F271C1B9B985B49196519E0564BB0",
+      "counts": {
+        "profiles": 1
+      }
+    },
+    "domain_identity/etw_wmi_telemetry.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl ETW/WMI telemetry role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "D62103CF07485889E8E8ABD3492DF946FEC9DA836C2B5E414B0857E1F09AF7A7",
+      "counts": {
+        "profiles": 29
+      }
+    },
+    "domain_identity/executive_async.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl executive work item, DPC, APC, and timer role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "15FD64BFC9A908DE2E96BE3101C6BF8B4368A844315B0098F8D124B78304F3D3",
+      "counts": {
+        "profiles": 28
+      }
+    },
+    "domain_identity/dispatcher_synchronization.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl dispatcher object, wait, lock, resource, rundown, and spin lock role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "6247232F1249E1179B746E024FF39AA4ACF86FF6E2CF539BEC81DBA95F43FFDB",
+      "counts": {
+        "profiles": 37
+      }
+    },
+    "domain_identity/security_descriptor_acl.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl security descriptor, ACL, SID capture, assignment, query, and validation role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "85114DE118A23F2CC44CD1BA23A38A93C6385CC2868ED626D199BD5951DBDE8D",
+      "counts": {
+        "profiles": 24
+      }
+    },
+    "domain_identity/image_code_integrity.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl image load, loaded module, image notification, code integrity, and driver block role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "CB54DFC8F8E2FCF90DA67CED8CB24CA0CA0CE40F1B8CAFC94A63E66436663DAE",
+      "counts": {
+        "profiles": 30
+      }
+    },
+    "domain_identity/trap_processor_state.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl trap frame, exception frame, context, PRCB, processor control state, and idle/swap role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "EE9226284DB6E9551E978D3157934642C45A476346A89F6D8387906D5924E9F8",
+      "counts": {
+        "profiles": 12
+      }
+    },
+    "domain_identity/exception_unwind.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl exception and unwind role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "DBC97E34580D2AA7FE041AC15EE176CDAED092DFCB06E96BD8EF06118E1F5078",
+      "counts": {
+        "profiles": 1
+      }
+    },
+    "domain_identity/handle_table.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl handle table and CID role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "1FC3F90A3F0BC81B7D9A25B79D27CB5B5E60342EA23B3AFD58F0AC7FC120D7BD",
+      "counts": {
+        "profiles": 16
+      }
+    },
+    "domain_identity/file_cache_section.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl file object, section object, and cache manager role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "9F6365D1DBCDB14B41CF62109BC9BF3A9DA47E27A0B704D0299A390402CAEA76",
+      "counts": {
+        "profiles": 22
+      }
+    },
+    "domain_identity/io_manager.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl I/O Manager driver/device/IRP role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "48EACEC8222328183B2D8A2E1667C1A453B40E67A7B58C6A38A53BC0C0DA8F49",
+      "counts": {
+        "profiles": 25
+      }
+    },
+    "domain_identity/pnp_power.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl PnP/Power Manager device lifecycle role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "D4E2A14146DC08C8157E87AA3A26BFFB30B39F42B7202F4547DD8248439F503D",
+      "counts": {
+        "profiles": 21
+      }
+    },
+    "domain_identity/memory_manager.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl Memory Manager VAD/address-space role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "9A7DB2EA0336A9FBFE183E5747C17152FB8CB29CE3B1D1D377D3C58D17E97A27",
+      "counts": {
+        "profiles": 43
+      }
+    },
+    "domain_identity/registry_config.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl Configuration Manager registry role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "9DEF1767FFF5A97C692ADEB005D3F3576C3F472A94502678BA6C237CFE0A3614",
+      "counts": {
+        "profiles": 28
+      }
+    },
+    "domain_identity/process_thread.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl process/thread lifecycle role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "2354BA7F8D78FE0820F41B953916EF6184F969F9C7A5745F5796ACC223BB778D",
+      "counts": {
+        "profiles": 18
+      }
+    },
+    "domain_identity/process_thread_notify.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl process/thread notify callback role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "04BE73FEBE24FCA1F2488FD488217931626840BB63BA500EC81BB95FEC55E7AA",
+      "counts": {
+        "profiles": 11
+      }
+    },
+    "domain_identity/token_security.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl token/security/audit role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "52D1622E6542CC8711B3C3CFF7F433B0EC1494B23D257AC1A8408CF9B398B9DC",
+      "counts": {
+        "profiles": 23
+      }
+    },
+    "domain_identity/subsystem_prefix.json": {
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated Windows kernel subsystem prefix report-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "6CF51F5472F925FC7C212DA162484F0BE83FAF303B31CE79C180BCC1E24FE6D6",
+      "counts": {
+        "profiles": 18
+      }
+    },
+    "registry_domain.json": {
+      "profile_kind": "registry_domain",
+      "source": "PseudoForge curated report-only registry domain triage profiles",
+      "schema": "registry_domain_profiles_v1",
+      "sha256": "38E59CCCDAAD10D48C2E566E5591FD801C57E6C53C881DD203C567A7976B09DD",
+      "counts": {
+        "profiles": 1
+      }
+    },
+    "status_codes.json": {
+      "profile_kind": "ntstatus",
+      "source": "WDK ntstatus.h",
+      "source_version": "10.0.26100.0",
+      "builder": "tools/build_status_codes_profile.py",
+      "sha256": "A2C64A5192D5150FF19BC3419053279AB96C736ACA7D6E5FF2386E4AB6D5B29B",
+      "counts": {
+        "entries": 5391
+      }
+    },
+    "system_information_class.json": {
+      "profile_kind": "system_information_class",
+      "source": "Windows 25H2-range SYSTEM_INFORMATION_CLASS table",
+      "source_version": "25H2",
+      "sha256": "410043E66913AEFA53BA0A60BAFE38DC8CE5ACB4DEFF5131B73FE6F7080B08DF",
+      "counts": {
+        "entries": 252
+      }
+    },
+    "process_information_class.json": {
+      "profile_kind": "process_information_class",
+      "source": "Windows 25H2-range PROCESSINFOCLASS table",
+      "source_version": "25H2",
+      "sha256": "4516033012DD1DF0904BB7B73512FD3EA681185246501A6FBA2DD3DDA079BBF5",
+      "counts": {
+        "entries": 119
+      }
+    },
+    "domain_identity/hal_dma_iommu.json": {
+      "counts": {
+        "profiles": 6
+      },
+      "profile_kind": "domain_identity",
+      "source": "PseudoForge curated ntoskrnl HAL DMA/IOMMU role-only identity profiles",
+      "schema": "domain_identity_profiles_v1",
+      "source_version": "10.0.26200.8457",
+      "sha256": "8DE218449573821E201A858EC731407FD690FB8F4153940865CAFE1108384199"
+    }
+  }
+}

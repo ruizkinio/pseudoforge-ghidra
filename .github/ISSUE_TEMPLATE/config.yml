@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/ruizkinio/pseudoforge-ghidra/security/advisories/new
+    about: Report a vulnerability privately. If unavailable, follow SECURITY.md.
+  - name: Upstream PseudoForge
+    url: https://github.com/kernullist/PseudoForge
+    about: Check upstream for engine-specific questions and issues.

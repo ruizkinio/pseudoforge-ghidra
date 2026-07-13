@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">PseudoForge for Ghidra social preview</title>
+  <desc id="desc">An abstract orange geometric forge beside the project name and independent-port attribution.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset=".58" stop-color="#152839"/>
+      <stop offset="1" stop-color="#253b48"/>
+    </linearGradient>
+    <linearGradient id="heat" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5a36"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#a8bac7" stroke-width="1" opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <path d="M0 526 C214 454 364 592 606 516 S1014 433 1280 498 V640 H0Z" fill="#070d17" opacity=".68"/>
+  <g transform="translate(104 141)">
+    <circle cx="180" cy="180" r="164" fill="#ff6b35" opacity=".09"/>
+    <path d="M52 88h256l-42 154H94Z" fill="#0a111c" stroke="url(#heat)" stroke-width="8"/>
+    <path d="M116 243h130l38 46H78Z" fill="#f6bd46"/>
+    <path d="M29 291h302l-33 40H62Z" fill="#ff6338"/>
+    <path d="M122 132l44 34-44 34M238 132l-44 34 44 34" fill="none" stroke="#f8fafc" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <text x="488" y="230" fill="#f8fafc" font-size="72" font-weight="760">PseudoForge</text>
+    <text x="488" y="307" fill="url(#heat)" font-size="62" font-weight="720">for Ghidra</text>
+    <text x="492" y="372" fill="#c3d1db" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="23">DETERMINISTIC PSEUDOCODE REVIEW</text>
+    <text x="492" y="438" fill="#9db0bd" font-size="22">Independent port by ruizkinio</text>
+    <text x="492" y="476" fill="#9db0bd" font-size="22">Upstream PseudoForge by kernullist</text>
+  </g>
+</svg>

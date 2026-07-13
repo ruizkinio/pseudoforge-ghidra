@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a focused improvement to the independent Ghidra port
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow limitation are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe observable behavior, not only implementation details.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: Upstream relationship
+      options:
+        - Ghidra-port-specific
+        - Mirrors an upstream PseudoForge capability
+        - Requires an upstream engine change
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Compatibility and test considerations
+      description: Mention affected Ghidra/Python versions and a redistributable test strategy.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues and upstream PseudoForge where relevant.
+          required: true
+        - label: I understand this is an independent port, not the official upstream project.
+          required: true

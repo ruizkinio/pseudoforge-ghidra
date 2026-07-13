@@ -1,0 +1,14 @@
+.gradle/
+build/
+dist/
+bin/
+*.class
+*.py[cod]
+__pycache__/
+.idea/
+.project
+.classpath
+.settings/
+.vscode/
+*.forge
+pseudoforge_out/

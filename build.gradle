@@ -1,0 +1,16 @@
+def ghidraInstallDir = providers.gradleProperty('GHIDRA_INSTALL_DIR')
+    .orElse(providers.environmentVariable('GHIDRA_INSTALL_DIR'))
+    .getOrNull()
+
+if (!ghidraInstallDir) {
+    throw new GradleException(
+        'Set GHIDRA_INSTALL_DIR as an environment variable or Gradle property.')
+}
+
+def extensionBuild = file("${ghidraInstallDir}/support/buildExtension.gradle")
+if (!extensionBuild.isFile()) {
+    throw new GradleException(
+        "GHIDRA_INSTALL_DIR does not contain support/buildExtension.gradle: ${ghidraInstallDir}")
+}
+
+apply from: extensionBuild

@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a reproducible problem in the Ghidra port
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not disclose vulnerabilities or sensitive samples here. Follow SECURITY.md instead."
+  - type: input
+    id: revision
+    attributes:
+      label: Port version or revision
+      description: Release name, archive name, or commit if known.
+    validations:
+      required: true
+  - type: input
+    id: ghidra
+    attributes:
+      label: Ghidra and Java versions
+      placeholder: "Ghidra 12.1.2; OpenJDK 21.x"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python, operating system, and architecture
+      placeholder: "CPython 3.12.x; Windows 11; x86-64"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Interactive CodeBrowser
+        - Headless
+        - Worker test
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Use a synthetic or freely redistributable sample. State whether auto analysis had finished.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and logs
+      description: Remove paths, secrets, and proprietary pseudocode.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: This report contains no credentials, proprietary binary, or sensitive code.
+          required: true

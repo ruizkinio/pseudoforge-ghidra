@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this Ghidra port, cite it and separately credit kernullist's upstream PseudoForge."
+title: "PseudoForge for Ghidra"
+type: software
+version: "0.1.8-ghidra.1"
+date-released: 2026-07-13
+repository-code: "https://github.com/ruizkinio/pseudoforge-ghidra"
+url: "https://github.com/ruizkinio/pseudoforge-ghidra"
+authors:
+  - alias: ruizkinio
+    website: "https://github.com/ruizkinio"
+license: MIT
+abstract: "An independent Ghidra port of the deterministic PseudoForge 0.1.8 analysis engine created by kernullist."
+keywords:
+  - Ghidra
+  - reverse engineering
+  - decompiler
+  - pseudocode
+references:
+  - type: software
+    title: "PseudoForge"
+    authors:
+      - alias: kernullist
+        website: "https://github.com/kernullist"
+    version: "0.1.8"
+    repository-code: "https://github.com/kernullist/PseudoForge"
+    commit: "414aa57b6585d087b5c8224d20ba916ce767d2c4"

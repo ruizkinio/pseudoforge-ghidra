@@ -1,0 +1,2975 @@
+{
+  "schema": "domain_identity_profiles_v1",
+  "profile_version": "registry-config-v1",
+  "source": "PseudoForge reviewed ntoskrnl 10.0.26200.8457 Configuration Manager registry role-only identity pack; no private field offsets.",
+  "metadata": {
+    "image": "ntoskrnl.exe",
+    "arch": "x64",
+    "build": "26200.8457"
+  },
+  "profiles": [
+    {
+      "id": "windows.registry_config.nt_open_key",
+      "source": "Reviewed NtOpenKey thin wrapper into NtOpenKeyEx.",
+      "function_names": [
+        "NtOpenKey"
+      ],
+      "required_calls": [
+        "NtOpenKeyEx"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandleOutput",
+          "structure": "HANDLE_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PHANDLE",
+            "HANDLE *",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtOpenKey output handle pointer argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "desiredAccess",
+          "structure": "ACCESS_MASK",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "ACCESS_MASK",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "NtOpenKey desired access argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "objectAttributes",
+          "structure": "OBJECT_ATTRIBUTES",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "POBJECT_ATTRIBUTES",
+            "OBJECT_ATTRIBUTES *",
+            "__int64"
+          ],
+          "source": "NtOpenKey object attributes argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_open_key_ex",
+      "source": "Reviewed NtOpenKeyEx stack-expanded callout packaging for CmOpenKey.",
+      "function_names": [
+        "NtOpenKeyEx"
+      ],
+      "required_calls": [
+        "KeExpandKernelStackAndCallout"
+      ],
+      "required_call_regex": [
+        "\\bCmOpenKeyCallout\\b"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandleOutput",
+          "structure": "HANDLE_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PHANDLE",
+            "HANDLE *",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtOpenKeyEx output handle pointer argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "desiredAccess",
+          "structure": "ACCESS_MASK",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ACCESS_MASK",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "NtOpenKeyEx desired access argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "objectAttributes",
+          "structure": "OBJECT_ATTRIBUTES",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "POBJECT_ATTRIBUTES",
+            "OBJECT_ATTRIBUTES *",
+            "__int64"
+          ],
+          "source": "NtOpenKeyEx object attributes argument"
+        },
+        {
+          "local_names": [
+            "calloutParams",
+            "Parameter"
+          ],
+          "role": "openKeyCalloutContext",
+          "structure": "CM_OPEN_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.74,
+          "source": "NtOpenKeyEx local callout block passed to CmOpenKeyCallout"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_open_key_callout",
+      "source": "Reviewed CmOpenKeyCallout unpacking a callout parameter block into CmOpenKey.",
+      "function_names": [
+        "CmOpenKeyCallout"
+      ],
+      "required_calls": [
+        "CmOpenKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "openKeyCalloutContext",
+          "structure": "CM_OPEN_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "PVOID",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmOpenKeyCallout parameter block argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_open_key",
+      "source": "Reviewed CmOpenKey parse-context setup and ObOpenObjectByNameEx handoff.",
+      "function_names": [
+        "CmOpenKey"
+      ],
+      "required_calls": [
+        "ObOpenObjectByNameEx"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandleOutput",
+          "structure": "HANDLE_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PHANDLE",
+            "HANDLE *",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "CmOpenKey output handle pointer argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "desiredAccess",
+          "structure": "ACCESS_MASK",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ACCESS_MASK",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "CmOpenKey desired access argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "objectAttributes",
+          "structure": "OBJECT_ATTRIBUTES",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "POBJECT_ATTRIBUTES",
+            "OBJECT_ATTRIBUTES *",
+            "__int64"
+          ],
+          "source": "CmOpenKey object attributes argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "openOptions",
+          "structure": "REG_OPEN_OPTIONS",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "unsigned int",
+            "int",
+            "__int64"
+          ],
+          "source": "CmOpenKey open options argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_create_key",
+      "source": "Reviewed NtCreateKey stack-expanded callout packaging for CmCreateKey.",
+      "function_names": [
+        "NtCreateKey"
+      ],
+      "required_calls": [
+        "KeExpandKernelStackAndCallout"
+      ],
+      "required_call_regex": [
+        "\\bCmCreateKeyCallout\\b"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandleOutput",
+          "structure": "HANDLE_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PHANDLE",
+            "HANDLE *",
+            "__int64"
+          ],
+          "source": "NtCreateKey output handle pointer argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "desiredAccess",
+          "structure": "ACCESS_MASK",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "ACCESS_MASK",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "NtCreateKey desired access argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "objectAttributes",
+          "structure": "OBJECT_ATTRIBUTES",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "POBJECT_ATTRIBUTES",
+            "OBJECT_ATTRIBUTES *",
+            "__int64"
+          ],
+          "source": "NtCreateKey object attributes argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "classString",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *",
+            "__int64"
+          ],
+          "source": "NtCreateKey optional class string argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "createOptions",
+          "structure": "REG_CREATE_OPTIONS",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "unsigned int",
+            "int"
+          ],
+          "source": "NtCreateKey create options argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "dispositionOutput",
+          "structure": "REG_CREATE_DISPOSITION_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "_DWORD *",
+            "__int64"
+          ],
+          "source": "NtCreateKey disposition output argument"
+        },
+        {
+          "local_names": [
+            "calloutParamBlock",
+            "Parameter"
+          ],
+          "role": "createKeyCalloutContext",
+          "structure": "CM_CREATE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtCreateKey local callout block passed to CmCreateKeyCallout"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_create_key_callout",
+      "source": "Reviewed CmCreateKeyCallout unpacking a callout parameter block into CmCreateKey.",
+      "function_names": [
+        "CmCreateKeyCallout"
+      ],
+      "required_calls": [
+        "CmCreateKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "createKeyCalloutContext",
+          "structure": "CM_CREATE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "_QWORD *",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmCreateKeyCallout parameter block argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_create_key",
+      "source": "Reviewed CmCreateKey class capture, parse-context setup, and ObOpenObjectByNameEx create flow.",
+      "function_names": [
+        "CmCreateKey"
+      ],
+      "required_calls": [
+        "ObOpenObjectByNameEx"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandleOutput",
+          "structure": "HANDLE_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "HANDLE *",
+            "PHANDLE",
+            "__int64"
+          ],
+          "source": "CmCreateKey output handle pointer argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "createOptions",
+          "structure": "REG_CREATE_OPTIONS",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "unsigned int",
+            "int",
+            "__int64"
+          ],
+          "source": "CmCreateKey create options argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "desiredAccess",
+          "structure": "ACCESS_MASK",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ACCESS_MASK",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "CmCreateKey desired access argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "classString",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "__m128i *",
+            "__int64"
+          ],
+          "source": "CmCreateKey optional class string argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "dispositionOutput",
+          "structure": "REG_CREATE_DISPOSITION_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PULONG",
+            "_DWORD *",
+            "unsigned int *",
+            "__int64"
+          ],
+          "source": "CmCreateKey disposition output argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_enumerate_key",
+      "source": "Reviewed NtEnumerateKey object reference, bounce buffer setup, and CmEnumerateKeyCallout flow.",
+      "function_names": [
+        "NtEnumerateKey"
+      ],
+      "required_calls": [
+        "KeExpandKernelStackAndCallout"
+      ],
+      "required_call_regex": [
+        "\\bCmEnumerateKeyCallout\\b"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtEnumerateKey input key handle argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "keyIndex",
+          "structure": "REG_ENUM_INDEX",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "unsigned int",
+            "ULONG",
+            "__int64"
+          ],
+          "source": "NtEnumerateKey enumeration index argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyInformationClass",
+          "structure": "KEY_INFORMATION_CLASS",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "KEY_INFORMATION_CLASS",
+            "unsigned int",
+            "int"
+          ],
+          "source": "NtEnumerateKey information class argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "keyInformationBuffer",
+          "structure": "KEY_INFORMATION_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "volatile void *",
+            "__int64"
+          ],
+          "source": "NtEnumerateKey caller output buffer argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "keyInformationLength",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "SIZE_T",
+            "size_t",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "NtEnumerateKey output buffer length argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "resultLengthOutput",
+          "structure": "ULONG_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "void *",
+            "__int64"
+          ],
+          "source": "NtEnumerateKey result length output argument"
+        },
+        {
+          "local_names": [
+            "Parameter"
+          ],
+          "role": "enumerateKeyCalloutContext",
+          "structure": "CM_ENUMERATE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtEnumerateKey local callout block passed to CmEnumerateKeyCallout"
+        },
+        {
+          "local_names": [
+            "referencedObject",
+            "v30"
+          ],
+          "role": "referencedKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtEnumerateKey key object referenced by CmObReferenceObjectByHandle"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_enumerate_key_callout",
+      "source": "Reviewed CmEnumerateKeyCallout unpacking a callout parameter block into CmEnumerateKey.",
+      "function_names": [
+        "CmEnumerateKeyCallout"
+      ],
+      "required_calls": [
+        "CmEnumerateKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "enumerateKeyCalloutContext",
+          "structure": "CM_ENUMERATE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "_QWORD *",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmEnumerateKeyCallout parameter block argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_enumerate_key",
+      "source": "Reviewed CmEnumerateKey key body deletion checks and subkey enumeration flow.",
+      "function_names": [
+        "CmEnumerateKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmEnumerateKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "virtualKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.72,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmEnumerateKey optional virtualized key body argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyIndex",
+          "structure": "REG_ENUM_INDEX",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "CmEnumerateKey enumeration index argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "keyInformationClass",
+          "structure": "KEY_INFORMATION_CLASS",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "KEY_INFORMATION_CLASS",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmEnumerateKey information class argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "keyInformationBuffer",
+          "structure": "KEY_INFORMATION_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "__int64"
+          ],
+          "source": "CmEnumerateKey caller output buffer argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "keyInformationLength",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "ULONG",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmEnumerateKey output buffer length argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "resultLengthOutput",
+          "structure": "ULONG_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "__int64"
+          ],
+          "source": "CmEnumerateKey result length output argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_query_key",
+      "source": "Reviewed CmQueryKey key body query, merged-view handling, and key information copy flow.",
+      "function_names": [
+        "CmQueryKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmQueryKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "virtualKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.72,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmQueryKey optional virtualized key body argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyInformationClass",
+          "structure": "KEY_INFORMATION_CLASS",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "KEY_INFORMATION_CLASS",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmQueryKey information class argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "keyInformationBuffer",
+          "structure": "KEY_INFORMATION_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "unsigned int *",
+            "__int64"
+          ],
+          "source": "CmQueryKey caller output buffer argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "keyInformationLength",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "ULONG",
+            "unsigned int",
+            "int"
+          ],
+          "source": "CmQueryKey output buffer length argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "resultLengthOutput",
+          "structure": "ULONG_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "__int64"
+          ],
+          "source": "CmQueryKey result length output argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_query_value_key",
+      "source": "Reviewed NtQueryValueKey object reference, callback, bounce buffer, and CmQueryValueKeyCallout flow.",
+      "function_names": [
+        "NtQueryValueKey"
+      ],
+      "required_calls": [
+        "KeExpandKernelStackAndCallout"
+      ],
+      "required_call_regex": [
+        "\\bCmQueryValueKeyCallout\\b"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtQueryValueKey input key handle argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *"
+          ],
+          "source": "NtQueryValueKey value name argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyValueInformationClass",
+          "structure": "KEY_VALUE_INFORMATION_CLASS",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "KEY_VALUE_INFORMATION_CLASS",
+            "unsigned int",
+            "int"
+          ],
+          "source": "NtQueryValueKey value information class argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "keyValueInformationBuffer",
+          "structure": "KEY_VALUE_INFORMATION_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "unsigned __int64",
+            "__int64"
+          ],
+          "source": "NtQueryValueKey caller output buffer argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "keyValueInformationLength",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "unsigned int",
+            "__int64"
+          ],
+          "source": "NtQueryValueKey output buffer length argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "resultLengthOutput",
+          "structure": "ULONG_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "void *",
+            "__int64"
+          ],
+          "source": "NtQueryValueKey result length output argument"
+        },
+        {
+          "local_names": [
+            "Parameter"
+          ],
+          "role": "queryValueCalloutContext",
+          "structure": "CM_QUERY_VALUE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtQueryValueKey local callout block passed to CmQueryValueKeyCallout"
+        },
+        {
+          "local_names": [
+            "referencedObject",
+            "v39"
+          ],
+          "role": "referencedKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtQueryValueKey key object referenced by CmObReferenceObjectByHandle"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_query_value_key_callout",
+      "source": "Reviewed CmQueryValueKeyCallout unpacking a callout parameter block into CmQueryValueKey.",
+      "function_names": [
+        "CmQueryValueKeyCallout"
+      ],
+      "required_calls": [
+        "CmQueryValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "queryValueCalloutContext",
+          "structure": "CM_QUERY_VALUE_KEY_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "_OWORD *",
+            "_QWORD *",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmQueryValueKeyCallout parameter block argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_query_value_key",
+      "source": "Reviewed CmQueryValueKey key body, value name, information class, buffer, and result length flow.",
+      "function_names": [
+        "CmQueryValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmQueryValueKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *",
+            "unsigned __int16 *"
+          ],
+          "source": "CmQueryValueKey value name argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyValueInformationClass",
+          "structure": "KEY_VALUE_INFORMATION_CLASS",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "KEY_VALUE_INFORMATION_CLASS",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmQueryValueKey value information class argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "keyValueInformationBuffer",
+          "structure": "KEY_VALUE_INFORMATION_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "size_t",
+            "__int64"
+          ],
+          "source": "CmQueryValueKey caller output buffer argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "keyValueInformationLength",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "ULONG",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmQueryValueKey output buffer length argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "resultLengthOutput",
+          "structure": "ULONG_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PULONG",
+            "unsigned int *",
+            "__int64"
+          ],
+          "source": "CmQueryValueKey result length output argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_set_value_key",
+      "source": "Reviewed NtSetValueKey object reference, callback, capture, and CmSetValueKey handoff.",
+      "function_names": [
+        "NtSetValueKey"
+      ],
+      "required_calls": [
+        "CmObReferenceObjectByHandle",
+        "CmSetValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtSetValueKey input key handle argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *"
+          ],
+          "source": "NtSetValueKey value name argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "valueType",
+          "structure": "REG_VALUE_TYPE",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "int",
+            "unsigned int"
+          ],
+          "source": "NtSetValueKey registry value type argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "valueData",
+          "structure": "REG_VALUE_DATA",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "__int64"
+          ],
+          "source": "NtSetValueKey value data pointer argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "valueDataSize",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "SIZE_T",
+            "size_t",
+            "unsigned int"
+          ],
+          "source": "NtSetValueKey value data size argument"
+        },
+        {
+          "local_names": [
+            "referencedObject"
+          ],
+          "role": "referencedKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "source": "NtSetValueKey key object referenced by CmObReferenceObjectByHandle"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_set_value_key",
+      "source": "Reviewed CmSetValueKey key body, value name, type, data, size, transaction, and callback flow.",
+      "function_names": [
+        "CmSetValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmSetValueKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PCUNICODE_STRING",
+            "PUNICODE_STRING",
+            "const UNICODE_STRING *",
+            "UNICODE_STRING *",
+            "unsigned int"
+          ],
+          "source": "CmSetValueKey value name argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "titleIndex",
+          "structure": "REG_VALUE_TITLE_INDEX",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "ULONG",
+            "unsigned int",
+            "int"
+          ],
+          "source": "CmSetValueKey title index argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "valueData",
+          "structure": "REG_VALUE_DATA",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PVOID",
+            "void *",
+            "__int64"
+          ],
+          "source": "CmSetValueKey value data pointer argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "valueDataSize",
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG",
+            "SIZE_T",
+            "size_t",
+            "unsigned int"
+          ],
+          "source": "CmSetValueKey value data size argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "transactionContext",
+          "structure": "REG_TRANSACTION_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "CmSetValueKey transaction or handle context argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "virtualizationFlag",
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "BOOLEAN",
+            "bool",
+            "char",
+            "unsigned char"
+          ],
+          "source": "CmSetValueKey virtualized key-body flag argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_delete_key",
+      "source": "Reviewed NtDeleteKey object reference, callback, and CmDeleteKey handoff.",
+      "function_names": [
+        "NtDeleteKey"
+      ],
+      "required_calls": [
+        "CmObReferenceObjectByHandle",
+        "CmDeleteKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtDeleteKey input key handle argument"
+        },
+        {
+          "local_names": [
+            "referencedObject"
+          ],
+          "role": "referencedKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "source": "NtDeleteKey key object referenced by CmObReferenceObjectByHandle"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_delete_key",
+      "source": "Reviewed CmDeleteKey key body deletion, KCB stack, hive cell, and transaction flow.",
+      "function_names": [
+        "CmDeleteKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmDeleteKey key body argument"
+        },
+        {
+          "local_names": [
+            "KeyNodeForKcb"
+          ],
+          "role": "keyNode",
+          "structure": "CM_KEY_NODE",
+          "mode": "report-only",
+          "confidence": 0.74,
+          "source": "CmDeleteKey local key node resolved through KCB stack"
+        },
+        {
+          "local_names": [
+            "UnitOfWork"
+          ],
+          "role": "transactionUnitOfWork",
+          "structure": "CM_TRANS_UOW",
+          "mode": "report-only",
+          "confidence": 0.74,
+          "source": "CmDeleteKey local transaction unit of work"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.nt_delete_value_key",
+      "source": "Reviewed NtDeleteValueKey object reference, value-name capture, and CmDeleteValueKey handoff.",
+      "function_names": [
+        "NtDeleteValueKey"
+      ],
+      "required_calls": [
+        "CmObReferenceObjectByHandle",
+        "CmDeleteValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "NtDeleteValueKey input key handle argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *"
+          ],
+          "source": "NtDeleteValueKey value name argument"
+        },
+        {
+          "local_names": [
+            "referencedObject"
+          ],
+          "role": "referencedKeyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "source": "NtDeleteValueKey key object referenced by CmObReferenceObjectByHandle"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_delete_value_key",
+      "source": "Reviewed CmDeleteValueKey key body, value name, transaction, and hive cell update flow.",
+      "function_names": [
+        "CmDeleteValueKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmDeleteValueKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "valueName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "const UNICODE_STRING *",
+            "unsigned __int16 *"
+          ],
+          "source": "CmDeleteValueKey value name argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "transactionContext",
+          "structure": "REG_TRANSACTION_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "HANDLE",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "CmDeleteValueKey transaction or handle context argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "virtualizationFlag",
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "BOOLEAN",
+            "bool",
+            "char",
+            "unsigned char"
+          ],
+          "source": "CmDeleteValueKey virtualized key-body flag argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_find_value_by_name",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpFindValueByName wrapper around CmpFindNameInListWithStatus; random500 26100.8457 replay preserves the exact value-search context role.",
+      "function_names": [
+        "CmpFindValueByName"
+      ],
+      "required_calls": [
+        "CmpFindNameInListWithStatus"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "valueListOrSearchContext",
+          "structure": "CM_KEY_VALUE_SEARCH_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "CmpFindValueByName value-list search context argument",
+          "rename_to": "valueSearchContext",
+          "rename_confidence": 0.86
+        }
+      ],
+      "parameter_count": 1,
+      "prototype": {
+        "return_type": "PCM_KEY_VALUE",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "valueSearchContext",
+            "canonical_type": "PCM_KEY_VALUE_SEARCH_CONTEXT",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "unsigned __int64",
+              "PVOID",
+              "PCM_KEY_VALUE_SEARCH_CONTEXT"
+            ],
+            "semantic_role": "valueListOrSearchContext",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "windows.registry_config.cmp_set_security_descriptor_info",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpSetSecurityDescriptorInfo ntoskrnl 26200.8457 security descriptor update flow through CmGetKCBCacheSecurity, RtlpSetSecurityObject, CmpTraceSecurityChanging, hive cell dirtying, and transaction-aware branches; signature preview only.",
+      "function_names": [
+        "CmpSetSecurityDescriptorInfo"
+      ],
+      "parameter_count": 9,
+      "required_calls": [
+        "CmGetKCBCacheSecurity",
+        "RtlpSetSecurityObject"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "keyControlBlock",
+            "canonical_type": "PCM_KEY_CONTROL_BLOCK",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "PVOID",
+              "PCM_KEY_CONTROL_BLOCK"
+            ],
+            "semantic_role": "keyControlBlock",
+            "type_confidence": 0.86,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 1,
+            "canonical_name": "securityInformation",
+            "canonical_type": "PSECURITY_INFORMATION",
+            "accepted_types": [
+              "_DWORD *",
+              "PSECURITY_INFORMATION",
+              "SECURITY_INFORMATION *",
+              "PULONG",
+              "PVOID"
+            ],
+            "semantic_role": "securityInformation",
+            "type_confidence": 0.84,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 2,
+            "canonical_name": "securityDescriptorLength",
+            "canonical_type": "SIZE_T",
+            "accepted_types": [
+              "size_t",
+              "SIZE_T",
+              "ULONG_PTR",
+              "__int64"
+            ],
+            "semantic_role": "securityDescriptorLength",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 3,
+            "canonical_name": "newSecurityDescriptor",
+            "canonical_type": "PSECURITY_DESCRIPTOR",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "PVOID",
+              "PSECURITY_DESCRIPTOR"
+            ],
+            "semantic_role": "newSecurityDescriptor",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 4,
+            "canonical_name": "accessMode",
+            "canonical_type": "KPROCESSOR_MODE",
+            "accepted_types": [
+              "int",
+              "KPROCESSOR_MODE",
+              "char",
+              "unsigned __int8"
+            ],
+            "semantic_role": "accessMode",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 5,
+            "canonical_name": "genericMapping",
+            "canonical_type": "PGENERIC_MAPPING",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PGENERIC_MAPPING"
+            ],
+            "semantic_role": "genericMapping",
+            "type_confidence": 0.78,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 6,
+            "canonical_name": "transactionContext",
+            "canonical_type": "PCM_TRANS",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PCM_TRANS"
+            ],
+            "semantic_role": "transactionContext",
+            "type_confidence": 0.78,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 7,
+            "canonical_name": "transactionLogEntry",
+            "canonical_type": "PCM_TRANS_SECURITY_ENTRY",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PCM_TRANS_SECURITY_ENTRY"
+            ],
+            "semantic_role": "transactionLogEntry",
+            "type_confidence": 0.76,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 8,
+            "canonical_name": "poolTypeContext",
+            "canonical_type": "PVOID",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "void *",
+              "ULONG_PTR"
+            ],
+            "semantic_role": "poolTypeContext",
+            "type_confidence": 0.76,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyControlBlock",
+          "rename_to": "keyControlBlock",
+          "rename_confidence": 0.9,
+          "structure": "CM_KEY_CONTROL_BLOCK",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "PVOID",
+            "PCM_KEY_CONTROL_BLOCK"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role",
+          "fields": [
+            {"offset": "0x20", "name": "field_20", "type": "ULONG_PTR", "size": 8, "confidence": 0.78, "note": "observed key-control-block pointer-sized access"},
+            {"offset": "0x28", "name": "field_28", "type": "ULONG", "size": 4, "confidence": 0.76, "note": "observed key-control-block scalar access"}
+          ]
+        },
+        {
+          "parameter_index": 1,
+          "role": "securityInformation",
+          "rename_to": "securityInformation",
+          "rename_confidence": 0.88,
+          "structure": "SECURITY_INFORMATION",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "_DWORD *",
+            "PSECURITY_INFORMATION",
+            "SECURITY_INFORMATION *",
+            "PULONG",
+            "PVOID"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 2,
+          "role": "securityDescriptorLength",
+          "rename_to": "securityDescriptorLength",
+          "rename_confidence": 0.86,
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "size_t",
+            "SIZE_T",
+            "ULONG_PTR",
+            "__int64"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 3,
+          "role": "newSecurityDescriptor",
+          "rename_to": "newSecurityDescriptor",
+          "rename_confidence": 0.86,
+          "structure": "SECURITY_DESCRIPTOR",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "PVOID",
+            "PSECURITY_DESCRIPTOR"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 4,
+          "role": "accessMode",
+          "rename_to": "accessMode",
+          "rename_confidence": 0.8400000000000001,
+          "structure": "KPROCESSOR_MODE",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "int",
+            "KPROCESSOR_MODE",
+            "char",
+            "unsigned __int8"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 5,
+          "role": "genericMapping",
+          "rename_to": "genericMapping",
+          "rename_confidence": 0.8200000000000001,
+          "structure": "GENERIC_MAPPING",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "PGENERIC_MAPPING"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 6,
+          "role": "transactionContext",
+          "rename_to": "transactionContext",
+          "rename_confidence": 0.8200000000000001,
+          "structure": "CM_TRANS",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "PCM_TRANS"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        },
+        {
+          "parameter_index": 7,
+          "role": "transactionLogEntry",
+          "rename_to": "transactionLogEntry",
+          "rename_confidence": 0.8,
+          "structure": "CM_TRANS_SECURITY_ENTRY",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "PCM_TRANS_SECURITY_ENTRY"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role",
+          "fields": [
+            {"offset": "0x44", "name": "field_44", "type": "ULONG", "size": 4, "confidence": 0.76},
+            {"offset": "0x58", "name": "field_58", "type": "ULONG_PTR", "size": 8, "confidence": 0.78},
+            {"offset": "0x60", "name": "field_60", "type": "ULONG", "size": 4, "confidence": 0.76},
+            {"offset": "0x64", "name": "field_64", "type": "UCHAR", "size": 1, "confidence": 0.74}
+          ]
+        },
+        {
+          "parameter_index": 8,
+          "role": "poolTypeContext",
+          "rename_to": "poolTypeContext",
+          "rename_confidence": 0.8,
+          "structure": "GENERIC_MAPPING_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "void *",
+            "ULONG_PTR"
+          ],
+          "source": "CmpSetSecurityDescriptorInfo exact-name parameter role"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_notify_change_key",
+      "source": "Reviewed CmpNotifyChangeKey key-body notification provider/post-block insertion flow.",
+      "function_names": [
+        "CmpNotifyChangeKey"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyObject",
+          "structure": "CM_KEY_BODY",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCM_KEY_BODY",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmpNotifyChangeKey key body argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "notifyPostBlock",
+          "structure": "CM_NOTIFY_BLOCK",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PCM_NOTIFY_BLOCK",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmpNotifyChangeKey post block/list entry argument"
+        },
+        {
+          "parameter_index": 2,
+          "role": "completionFilter",
+          "structure": "REG_NOTIFY_FILTER",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "ULONG",
+            "int",
+            "unsigned int"
+          ],
+          "source": "CmpNotifyChangeKey completion filter argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "watchTree",
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "BOOLEAN",
+            "unsigned char",
+            "char"
+          ],
+          "source": "CmpNotifyChangeKey watch-tree flag argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "threadNotifyContext",
+          "structure": "CM_NOTIFY_THREAD_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.74,
+          "accepted_types": [
+            "PVOID",
+            "__int64",
+            "_QWORD *"
+          ],
+          "source": "CmpNotifyChangeKey thread notify context argument"
+        },
+        {
+          "local_names": [
+            "newProviderRecord"
+          ],
+          "role": "notifyProviderRecord",
+          "structure": "CM_NOTIFY_BLOCK",
+          "mode": "report-only",
+          "confidence": 0.74,
+          "source": "CmpNotifyChangeKey notification provider block allocated with CMnb tag"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_parse_key",
+      "source": "Reviewed CmpParseKey object-manager parse callback for registry namespace resolution.",
+      "function_names": [
+        "CmpParseKey"
+      ],
+      "required_calls": [
+        "CmpAllocateParseContext"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "registryNamespaceRoot",
+          "structure": "CM_REGISTRY_NAMESPACE_ROOT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PVOID",
+            "__int64",
+            "unsigned __int64"
+          ],
+          "source": "CmpParseKey registry namespace root argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "objectType",
+          "structure": "OBJECT_TYPE",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "POBJECT_TYPE *",
+            "POBJECT_TYPE",
+            "__int64"
+          ],
+          "source": "CmpParseKey object type argument compared against CmKeyObjectType"
+        },
+        {
+          "parameter_index": 2,
+          "role": "accessState",
+          "structure": "ACCESS_STATE",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PACCESS_STATE",
+            "struct _ACCESS_STATE *",
+            "__int64"
+          ],
+          "source": "CmpParseKey access state argument"
+        },
+        {
+          "parameter_index": 5,
+          "role": "remainingName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PCUNICODE_STRING",
+            "const UNICODE_STRING *",
+            "UNICODE_STRING *",
+            "__int64"
+          ],
+          "source": "CmpParseKey remaining registry path string argument"
+        },
+        {
+          "parameter_index": 6,
+          "role": "objectName",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "__m128i *",
+            "__int64"
+          ],
+          "source": "CmpParseKey normalized object-name buffer argument"
+        },
+        {
+          "parameter_index": 10,
+          "role": "resultObjectOutput",
+          "structure": "CM_KEY_BODY_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "PVOID *",
+            "__int64 *",
+            "_QWORD *"
+          ],
+          "source": "CmpParseKey result object output argument"
+        },
+        {
+          "local_names": [
+            "ParseContext"
+          ],
+          "role": "parseContext",
+          "structure": "CM_PARSE_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "source": "CmpParseKey local parse context allocated by CmpAllocateParseContext"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_do_parse_key",
+      "source": "Reviewed CmpDoParseKey registry parse implementation where parameter 6 carries the CM_PARSE_CONTEXT and owns path-info/APC-state subobjects.",
+      "function_names": [
+        "CmpDoParseKey"
+      ],
+      "required_calls": [
+        "CmpInitializeDelayDerefContext",
+        "CmpRecordParseFailure",
+        "CmpCleanupPathInfo"
+      ],
+      "parameters": [
+        {
+          "parameter_index": 6,
+          "rename_to": "parseContext",
+          "role": "parseContext",
+          "structure": "CM_PARSE_CONTEXT",
+          "mode": "report-only",
+          "suppress_layout_inference": true,
+          "confidence": 0.88,
+          "rename_confidence": 0.91,
+          "accepted_types": [
+            "CM_PARSE_CONTEXT *",
+            "PVOID",
+            "__int64",
+            "void *"
+          ],
+          "source": "CmpDoParseKey parse context parameter owns parse failure tracking, path info, and registry process attach state"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_register_callback_ex",
+      "source": "WDK CmRegisterCallbackEx prototype plus reviewed registry callback registration call sites; report-only registration evidence.",
+      "function_names": [
+        "CmRegisterCallbackEx"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__stdcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "callbackFunction",
+            "canonical_type": "PEX_CALLBACK_FUNCTION",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PEX_CALLBACK_FUNCTION"
+            ],
+            "semantic_role": "registryCallbackFunction",
+            "type_confidence": 0.9
+          },
+          {
+            "index": 1,
+            "canonical_name": "altitude",
+            "canonical_type": "PCUNICODE_STRING",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PCUNICODE_STRING",
+              "PUNICODE_STRING",
+              "UNICODE_STRING *"
+            ],
+            "semantic_role": "callbackAltitude",
+            "type_confidence": 0.88
+          },
+          {
+            "index": 2,
+            "canonical_name": "driver",
+            "canonical_type": "PVOID",
+            "accepted_types": [
+              "__int64",
+              "PVOID"
+            ],
+            "semantic_role": "driverObjectOrContext",
+            "type_confidence": 0.82
+          },
+          {
+            "index": 3,
+            "canonical_name": "callbackContext",
+            "canonical_type": "PVOID",
+            "accepted_types": [
+              "__int64",
+              "PVOID"
+            ],
+            "semantic_role": "callbackContext",
+            "type_confidence": 0.84
+          },
+          {
+            "index": 4,
+            "canonical_name": "cookie",
+            "canonical_type": "PLARGE_INTEGER",
+            "accepted_types": [
+              "__int64",
+              "_QWORD *",
+              "PLARGE_INTEGER",
+              "LARGE_INTEGER *"
+            ],
+            "semantic_role": "callbackCookieOutput",
+            "type_confidence": 0.88
+          },
+          {
+            "index": 5,
+            "canonical_name": "reserved",
+            "canonical_type": "PVOID",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "void *"
+            ],
+            "semantic_role": "reserved",
+            "type_confidence": 0.78
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "registryCallbackFunction",
+          "structure": "EX_CALLBACK_FUNCTION",
+          "mode": "report-only",
+          "confidence": 0.9,
+          "accepted_types": [
+            "PEX_CALLBACK_FUNCTION",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmRegisterCallbackEx callback function argument"
+        },
+        {
+          "parameter_index": 1,
+          "role": "callbackAltitude",
+          "structure": "UNICODE_STRING",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PCUNICODE_STRING",
+            "PUNICODE_STRING",
+            "UNICODE_STRING *",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmRegisterCallbackEx altitude string argument"
+        },
+        {
+          "parameter_index": 3,
+          "role": "callbackContext",
+          "structure": "REGISTRY_CALLBACK_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmRegisterCallbackEx caller callback context argument"
+        },
+        {
+          "parameter_index": 4,
+          "role": "callbackCookieOutput",
+          "structure": "LARGE_INTEGER_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.88,
+          "accepted_types": [
+            "PLARGE_INTEGER",
+            "LARGE_INTEGER *",
+            "_QWORD *",
+            "__int64"
+          ],
+          "source": "CmRegisterCallbackEx callback cookie output argument"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cm_save_key_to_buffer",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmSaveKeyToBuffer ntoskrnl 26200.8457 key handle reference, registry process attach, and CmpDumpKeyToBuffer handoff; random500 26100.8457 replay preserves the exact key-handle/output-buffer/length roles. Preview-only private prototype.",
+      "function_names": [
+        "CmSaveKeyToBuffer"
+      ],
+      "parameter_count": 3,
+      "required_calls": [
+        "CmObReferenceObjectByHandle",
+        "CmpDumpKeyToBuffer"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "keyHandle",
+            "canonical_type": "HANDLE",
+            "accepted_types": [
+              "int",
+              "HANDLE",
+              "__int64"
+            ],
+            "semantic_role": "keyHandle",
+            "type_confidence": 0.86,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 1,
+            "canonical_name": "outputBuffer",
+            "canonical_type": "PVOID",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "void *"
+            ],
+            "semantic_role": "outputBuffer",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 2,
+            "canonical_name": "outputBufferLength",
+            "canonical_type": "SIZE_T",
+            "accepted_types": [
+              "__int64",
+              "SIZE_T",
+              "size_t",
+              "ULONG_PTR"
+            ],
+            "semantic_role": "outputBufferLength",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyHandle",
+          "rename_to": "keyHandle",
+          "rename_confidence": 0.88,
+          "structure": "HANDLE",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "int",
+            "HANDLE",
+            "__int64"
+          ],
+          "source": "CmSaveKeyToBuffer handle passed to CmObReferenceObjectByHandle"
+        },
+        {
+          "parameter_index": 1,
+          "role": "outputBuffer",
+          "rename_to": "outputBuffer",
+          "rename_confidence": 0.84,
+          "structure": "REGISTRY_SAVE_BUFFER",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "void *"
+          ],
+          "source": "CmSaveKeyToBuffer output buffer forwarded to CmpDumpKeyToBuffer"
+        },
+        {
+          "parameter_index": 2,
+          "role": "outputBufferLength",
+          "rename_to": "outputBufferLength",
+          "rename_confidence": 0.82,
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "__int64",
+            "SIZE_T",
+            "size_t",
+            "ULONG_PTR"
+          ],
+          "source": "CmSaveKeyToBuffer output length forwarded to CmpDumpKeyToBuffer"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_trans_search_add_trans",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpTransSearchAddTrans ntoskrnl 26200.8457 transaction search/allocation path through CmpSearchForTrans, CmpTransAllocateTrans, CmpBindHiveToTrans, and CmpTransInitializeTransaction; preview-only correction for the stable transaction, KCB, hive, create flag, and output transaction roles. The second search key parameter remains generic until caller wrappers prove its exact private type.",
+      "function_names": [
+        "CmpTransSearchAddTrans"
+      ],
+      "parameter_count": 6,
+      "required_calls": [
+        "CmpSearchForTrans",
+        "CmpTransAllocateTrans",
+        "CmpBindHiveToTrans",
+        "CmpTransInitializeTransaction"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "transactionContext",
+            "canonical_type": "PCM_TRANS",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PCM_TRANS"
+            ],
+            "semantic_role": "transactionContext",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 2,
+            "canonical_name": "keyControlBlock",
+            "canonical_type": "PCM_KEY_CONTROL_BLOCK",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "ULONG_PTR",
+              "PCM_KEY_CONTROL_BLOCK"
+            ],
+            "semantic_role": "keyControlBlock",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 3,
+            "canonical_name": "hive",
+            "canonical_type": "PHHIVE",
+            "accepted_types": [
+              "struct _EX_RUNDOWN_REF *",
+              "PEX_RUNDOWN_REF",
+              "PHHIVE",
+              "PVOID",
+              "__int64"
+            ],
+            "semantic_role": "hive",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 4,
+            "canonical_name": "createIfMissing",
+            "canonical_type": "BOOLEAN",
+            "accepted_types": [
+              "int",
+              "BOOLEAN",
+              "unsigned __int8",
+              "char"
+            ],
+            "semantic_role": "createIfMissing",
+            "type_confidence": 0.76,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 5,
+            "canonical_name": "transactionOutput",
+            "canonical_type": "PCM_TRANS *",
+            "accepted_types": [
+              "_QWORD *",
+              "__int64 *",
+              "PVOID *",
+              "PCM_TRANS *"
+            ],
+            "semantic_role": "transactionOutput",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "transactionContext",
+          "rename_to": "transactionContext",
+          "rename_confidence": 0.84,
+          "structure": "CM_TRANS",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "PCM_TRANS"
+          ],
+          "source": "CmpTransSearchAddTrans references/dereferences this optional transaction and passes it through CmpSearchForTrans/CmpTransAllocateTrans"
+        },
+        {
+          "parameter_index": 2,
+          "role": "keyControlBlock",
+          "rename_to": "keyControlBlock",
+          "rename_confidence": 0.86,
+          "structure": "CM_KEY_CONTROL_BLOCK",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "ULONG_PTR",
+            "PCM_KEY_CONTROL_BLOCK"
+          ],
+          "source": "CmpTransSearchAddTrans searches and links transactions through the KCB transaction list and hive pointer",
+          "fields": [
+            {
+              "offset": "0x10",
+              "name": "TransactionListHead",
+              "type": "LIST_ENTRY",
+              "size": 16,
+              "confidence": 0.76,
+              "note": "observed transaction list head insertion; report-only"
+            },
+            {
+              "offset": "0x18",
+              "name": "TransactionListBlink",
+              "type": "ULONG_PTR",
+              "size": 8,
+              "confidence": 0.74,
+              "note": "observed transaction list blink validation/update; report-only"
+            },
+            {
+              "offset": "0x50",
+              "name": "Hive",
+              "type": "PHHIVE",
+              "size": 8,
+              "confidence": 0.76,
+              "note": "observed hive pointer used for rundown protection; report-only"
+            }
+          ]
+        },
+        {
+          "parameter_index": 3,
+          "role": "hive",
+          "rename_to": "hive",
+          "rename_confidence": 0.84,
+          "structure": "HHIVE",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "struct _EX_RUNDOWN_REF *",
+            "PEX_RUNDOWN_REF",
+            "PHHIVE",
+            "PVOID",
+            "__int64"
+          ],
+          "source": "CmpTransSearchAddTrans binds the hive to the transaction and releases the hive rundown protection path",
+          "fields": [
+            {
+              "offset": "0x668",
+              "name": "RundownProtect",
+              "type": "EX_RUNDOWN_REF",
+              "size": 8,
+              "confidence": 0.72,
+              "note": "observed rundown protection reference at hive+0x668; report-only"
+            }
+          ]
+        },
+        {
+          "parameter_index": 4,
+          "role": "createIfMissing",
+          "rename_to": "createIfMissing",
+          "rename_confidence": 0.8,
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.76,
+          "accepted_types": [
+            "int",
+            "BOOLEAN",
+            "unsigned __int8",
+            "char"
+          ],
+          "source": "CmpTransSearchAddTrans uses this flag to decide whether to allocate/wait for a transaction"
+        },
+        {
+          "parameter_index": 5,
+          "role": "transactionOutput",
+          "rename_to": "transactionOutput",
+          "rename_confidence": 0.86,
+          "structure": "CM_TRANS_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "_QWORD *",
+            "__int64 *",
+            "PVOID *",
+            "PCM_TRANS *"
+          ],
+          "source": "CmpTransSearchAddTrans writes the found or newly initialized transaction to this output pointer"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_hive_cache_populate_hive_entry_thread",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpHiveCachePopulateHiveEntryThread ntoskrnl 26200.8457 hive-cache worker thread flow through CmpInitializeThreadInfo, CmpOpenHiveFiles, CmpCreateHive, CmpHiveCacheEntryCleanup, and PsTerminateSystemThread; preview-only correction for the Hex-Rays privilege-set overlay on the private thread context.",
+      "function_names": [
+        "CmpHiveCachePopulateHiveEntryThread"
+      ],
+      "parameter_count": 1,
+      "required_calls": [
+        "CmpInitializeThreadInfo",
+        "CmpOpenHiveFiles",
+        "CmpCreateHive",
+        "CmpHiveCacheEntryCleanup",
+        "PsTerminateSystemThread"
+      ],
+      "prototype": {
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "hiveCacheThreadContext",
+            "canonical_type": "PCM_HIVE_CACHE_THREAD_CONTEXT",
+            "accepted_types": [
+              "PPRIVILEGE_SET",
+              "PRIVILEGE_SET *",
+              "struct _PRIVILEGE_SET *",
+              "__int64",
+              "ULONG_PTR",
+              "PVOID",
+              "PCM_HIVE_CACHE_THREAD_CONTEXT"
+            ],
+            "semantic_role": "hiveCacheThreadContext",
+            "type_confidence": 0.84,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "hiveCacheThreadContext",
+          "rename_to": "hiveCacheThreadContext",
+          "rename_confidence": 0.86,
+          "structure": "CM_HIVE_CACHE_THREAD_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "PPRIVILEGE_SET",
+            "PRIVILEGE_SET *",
+            "struct _PRIVILEGE_SET *",
+            "__int64",
+            "ULONG_PTR",
+            "PVOID",
+            "PCM_HIVE_CACHE_THREAD_CONTEXT"
+          ],
+          "source": "CmpHiveCachePopulateHiveEntryThread consumes a private hive-cache worker context; Hex-Rays may overlay it as PPRIVILEGE_SET because the context begins with privilege-set-shaped fields"
+        },
+        {
+          "local_names": [
+            "v4"
+          ],
+          "role": "hiveCacheEntry",
+          "rename_to": "hiveCacheEntry",
+          "rename_confidence": 0.84,
+          "structure": "CM_HIVE_CACHE_ENTRY",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "source": "CmpHiveCachePopulateHiveEntryThread loads the hive-cache entry from the worker context and updates state, file context, copied hive name, created hive pointer, worker reference count, and completion flag",
+          "fields": [
+            {"offset": "0xA8", "name": "State", "type": "ULONG", "size": 4, "confidence": 0.76, "note": "observed worker state transitions 1 -> 2 -> 3; report-only"},
+            {"offset": "0xB0", "name": "HiveFileContext", "type": "ULONG_PTR", "size": 8, "confidence": 0.72, "note": "observed CmpOpenHiveFiles/CmpCreateHive file context base; report-only"},
+            {"offset": "0x138", "name": "HiveNameLength", "type": "USHORT", "size": 2, "confidence": 0.74, "note": "observed copied hive-name length; report-only"},
+            {"offset": "0x13A", "name": "HiveNameMaximumLength", "type": "USHORT", "size": 2, "confidence": 0.74, "note": "observed copied hive-name maximum length; report-only"},
+            {"offset": "0x140", "name": "HiveNameBuffer", "type": "PVOID", "size": 8, "confidence": 0.74, "note": "observed allocated copied hive-name buffer; report-only"},
+            {"offset": "0x148", "name": "HiveAttributes", "type": "ULONG", "size": 4, "confidence": 0.72, "note": "observed hive attribute copy from the worker context; report-only"},
+            {"offset": "0x14C", "name": "HiveFlags", "type": "ULONG", "size": 4, "confidence": 0.72, "note": "observed hive flag copy from the worker context; report-only"},
+            {"offset": "0x170", "name": "Hive", "type": "PHHIVE", "size": 8, "confidence": 0.76, "note": "observed CmpCreateHive output stored on success; report-only"},
+            {"offset": "0x178", "name": "WorkerReferenceCount", "type": "LONG", "size": 4, "confidence": 0.74, "note": "observed interlocked worker reference count; report-only"},
+            {"offset": "0x17C", "name": "HiveCreated", "type": "BOOLEAN", "size": 1, "confidence": 0.72, "note": "observed hive-created completion byte; report-only"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_insert_security_cell_list",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpInsertSecurityCellList ntoskrnl 26200.8457 HHIVE security-cell link insertion flow through HvpGetCellFlat/Paged, HvpMarkCellDirty, and CmpAddSecurityCellToCache; preview-only private prototype.",
+      "function_names": [
+        "CmpInsertSecurityCellList"
+      ],
+      "parameter_count": 4,
+      "required_calls": [
+        "CmpAddSecurityCellToCache"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "hive",
+            "canonical_type": "PHHIVE",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "PVOID",
+              "PHHIVE"
+            ],
+            "semantic_role": "hive",
+            "type_confidence": 0.84,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 1,
+            "canonical_name": "securityCell",
+            "canonical_type": "HCELL_INDEX",
+            "accepted_types": [
+              "ULONG_PTR",
+              "unsigned int",
+              "ULONG",
+              "HCELL_INDEX"
+            ],
+            "semantic_role": "securityCell",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 2,
+            "canonical_name": "insertCell",
+            "canonical_type": "HCELL_INDEX",
+            "accepted_types": [
+              "int",
+              "unsigned int",
+              "ULONG",
+              "HCELL_INDEX"
+            ],
+            "semantic_role": "insertCell",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 3,
+            "canonical_name": "insertBeforeCurrent",
+            "canonical_type": "BOOLEAN",
+            "accepted_types": [
+              "char",
+              "BOOLEAN",
+              "unsigned __int8",
+              "int"
+            ],
+            "semantic_role": "insertBeforeCurrent",
+            "type_confidence": 0.78,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "hive",
+          "rename_to": "hive",
+          "rename_confidence": 0.88,
+          "structure": "HHIVE",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "PVOID",
+            "PHHIVE"
+          ],
+          "source": "CmpInsertSecurityCellList hive parameter used for HvpGetCellFlat/Paged and dirty/release helpers",
+          "fields": [
+            {"offset": "0x8C", "name": "field_8C", "type": "UCHAR", "size": 1, "confidence": 0.78, "note": "observed flat-hive branch flag access"}
+          ]
+        },
+        {
+          "parameter_index": 1,
+          "role": "securityCell",
+          "rename_to": "securityCell",
+          "rename_confidence": 0.84,
+          "structure": "HCELL_INDEX",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "ULONG_PTR",
+            "unsigned int",
+            "ULONG",
+            "HCELL_INDEX"
+          ],
+          "source": "CmpInsertSecurityCellList existing security cell index"
+        },
+        {
+          "parameter_index": 2,
+          "role": "insertCell",
+          "rename_to": "insertCell",
+          "rename_confidence": 0.84,
+          "structure": "HCELL_INDEX",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "int",
+            "unsigned int",
+            "ULONG",
+            "HCELL_INDEX"
+          ],
+          "source": "CmpInsertSecurityCellList cell index inserted into the security-cell links"
+        },
+        {
+          "parameter_index": 3,
+          "role": "insertBeforeCurrent",
+          "rename_to": "insertBeforeCurrent",
+          "rename_confidence": 0.8,
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.78,
+          "accepted_types": [
+            "char",
+            "BOOLEAN",
+            "unsigned __int8",
+            "int"
+          ],
+          "source": "CmpInsertSecurityCellList branch flag selecting insertion side"
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.cmp_free_key_control_block",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed CmpFreeKeyControlBlock ntoskrnl 26200.8457 key-control-block teardown path through CmPerfCounters, bugcheck guards, transient pool release, KCB lookaside free, and private KCB residue offsets; preview-only private prototype.",
+      "function_names": [
+        "CmpFreeKeyControlBlock"
+      ],
+      "parameter_count": 1,
+      "required_calls": [
+        "ExFreeToLookasideListEx"
+      ],
+      "prototype": {
+        "return_type": "void",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "keyControlBlock",
+            "canonical_type": "PCM_KEY_CONTROL_BLOCK",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "PVOID",
+              "PCM_KEY_CONTROL_BLOCK"
+            ],
+            "semantic_role": "keyControlBlock",
+            "type_confidence": 0.86,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "keyControlBlock",
+          "rename_to": "keyControlBlock",
+          "rename_confidence": 0.9,
+          "structure": "CM_KEY_CONTROL_BLOCK",
+          "mode": "report-only",
+          "confidence": 0.86,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "PVOID",
+            "PCM_KEY_CONTROL_BLOCK"
+          ],
+          "source": "CmpFreeKeyControlBlock key-control-block parameter freed to CmpKcbLookaside",
+          "fields": [
+            {"offset": "0x8", "name": "field_8", "type": "ULONG", "size": 4, "confidence": 0.78, "note": "observed teardown flag tests and updates"},
+            {"offset": "0x20", "name": "field_20", "type": "ULONG_PTR", "size": 8, "confidence": 0.76},
+            {"offset": "0x78", "name": "field_78", "type": "ULONG_PTR", "size": 8, "confidence": 0.78, "note": "observed self-referential list guard"},
+            {"offset": "0xC8", "name": "field_C8", "type": "PVOID", "size": 8, "confidence": 0.78, "note": "observed pool pointer released with CMNb tag"},
+            {"offset": "0x128", "name": "field_128", "type": "ULONG_PTR", "size": 8, "confidence": 0.76, "note": "observed transient-pool pointer with low-bit tag"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "windows.registry_config.hv_reallocate_cell",
+      "target": {
+        "build": [
+          "26200.8457",
+          "26100.8457"
+        ]
+      },
+      "source": "Reviewed HvReallocateCell ntoskrnl 26200.8457 HHIVE cell reallocation flow through HvpGetCellFlat/Paged, HvpDoAllocateCell, HvFreeCell, and HvpGetCellContextMove; preview-only private prototype.",
+      "function_names": [
+        "HvReallocateCell"
+      ],
+      "parameter_count": 7,
+      "required_calls": [
+        "HvpGetCellContextInitialize",
+        "HvpDoAllocateCell",
+        "HvpGetCellContextMove"
+      ],
+      "prototype": {
+        "return_type": "NTSTATUS",
+        "calling_convention": "__fastcall",
+        "parameters": [
+          {
+            "index": 0,
+            "canonical_name": "hive",
+            "canonical_type": "PHHIVE",
+            "accepted_types": [
+              "ULONG_PTR",
+              "__int64",
+              "PVOID",
+              "PHHIVE"
+            ],
+            "semantic_role": "hive",
+            "type_confidence": 0.84,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 1,
+            "canonical_name": "oldCell",
+            "canonical_type": "HCELL_INDEX",
+            "accepted_types": [
+              "unsigned int",
+              "ULONG",
+              "HCELL_INDEX"
+            ],
+            "semantic_role": "oldCell",
+            "type_confidence": 0.84,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 2,
+            "canonical_name": "newCellSize",
+            "canonical_type": "ULONG",
+            "accepted_types": [
+              "int",
+              "ULONG",
+              "unsigned int"
+            ],
+            "semantic_role": "newCellSize",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 3,
+            "canonical_name": "freeOldCell",
+            "canonical_type": "BOOLEAN",
+            "accepted_types": [
+              "char",
+              "BOOLEAN",
+              "unsigned __int8"
+            ],
+            "semantic_role": "freeOldCell",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 4,
+            "canonical_name": "newCell",
+            "canonical_type": "PHCELL_INDEX",
+            "accepted_types": [
+              "int *",
+              "_DWORD *",
+              "PULONG",
+              "PHCELL_INDEX"
+            ],
+            "semantic_role": "newCellOutput",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 5,
+            "canonical_name": "newCellData",
+            "canonical_type": "PVOID *",
+            "accepted_types": [
+              "__int64 *",
+              "_QWORD *",
+              "PVOID *"
+            ],
+            "semantic_role": "newCellDataOutput",
+            "type_confidence": 0.82,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          },
+          {
+            "index": 6,
+            "canonical_name": "getCellContext",
+            "canonical_type": "PHVP_GET_CELL_CONTEXT",
+            "accepted_types": [
+              "__int64",
+              "PVOID",
+              "PHVP_GET_CELL_CONTEXT"
+            ],
+            "semantic_role": "getCellContext",
+            "type_confidence": 0.8,
+            "apply_to_preview": true,
+            "apply_to_idb": false
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "parameter_index": 0,
+          "role": "hive",
+          "rename_to": "hive",
+          "rename_confidence": 0.88,
+          "structure": "HHIVE",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "ULONG_PTR",
+            "__int64",
+            "PVOID",
+            "PHHIVE"
+          ],
+          "source": "HvReallocateCell hive parameter used by HvpGetCellFlat/Paged and HvFreeCell",
+          "fields": [
+            {"offset": "0x8C", "name": "field_8C", "type": "UCHAR", "size": 1, "confidence": 0.76, "note": "observed flat-hive branch flag access"}
+          ]
+        },
+        {
+          "parameter_index": 1,
+          "role": "oldCell",
+          "rename_to": "oldCell",
+          "rename_confidence": 0.88,
+          "structure": "HCELL_INDEX",
+          "mode": "report-only",
+          "confidence": 0.84,
+          "accepted_types": [
+            "unsigned int",
+            "ULONG",
+            "HCELL_INDEX"
+          ],
+          "source": "HvReallocateCell old cell index returned unchanged or freed after reallocation"
+        },
+        {
+          "parameter_index": 2,
+          "role": "newCellSize",
+          "rename_to": "newCellSize",
+          "rename_confidence": 0.86,
+          "structure": "BUFFER_LENGTH",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "int",
+            "ULONG",
+            "unsigned int"
+          ],
+          "source": "HvReallocateCell requested cell payload size rounded to allocation granularity"
+        },
+        {
+          "parameter_index": 3,
+          "role": "freeOldCell",
+          "rename_to": "freeOldCell",
+          "rename_confidence": 0.84,
+          "structure": "BOOLEAN",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "char",
+            "BOOLEAN",
+            "unsigned __int8"
+          ],
+          "source": "HvReallocateCell boolean gate for HvFreeCell on successful reallocation"
+        },
+        {
+          "parameter_index": 4,
+          "role": "newCellOutput",
+          "rename_to": "newCell",
+          "rename_confidence": 0.86,
+          "structure": "HCELL_INDEX_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "int *",
+            "_DWORD *",
+            "PULONG",
+            "PHCELL_INDEX"
+          ],
+          "source": "HvReallocateCell output receives old or newly allocated cell index"
+        },
+        {
+          "parameter_index": 5,
+          "role": "newCellDataOutput",
+          "rename_to": "newCellData",
+          "rename_confidence": 0.86,
+          "structure": "HIVE_CELL_DATA_OUTPUT",
+          "mode": "report-only",
+          "confidence": 0.82,
+          "accepted_types": [
+            "__int64 *",
+            "_QWORD *",
+            "PVOID *"
+          ],
+          "source": "HvReallocateCell output receives old or newly allocated cell data pointer"
+        },
+        {
+          "parameter_index": 6,
+          "role": "getCellContext",
+          "rename_to": "getCellContext",
+          "rename_confidence": 0.84,
+          "structure": "HVP_GET_CELL_CONTEXT",
+          "mode": "report-only",
+          "confidence": 0.8,
+          "accepted_types": [
+            "__int64",
+            "PVOID",
+            "PHVP_GET_CELL_CONTEXT"
+          ],
+          "source": "HvReallocateCell caller context updated through HvpGetCellContextMove"
+        }
+      ]
+    }
+  ]
+}
