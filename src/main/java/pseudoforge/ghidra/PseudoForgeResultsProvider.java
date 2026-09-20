@@ -144,6 +144,7 @@ public final class PseudoForgeResultsProvider extends ComponentProviderAdapter {
 
     public void showResult(String title, String raw, String cleaned, String summary,
             String filename, boolean sideBySide) {
+        requireEdt();
         rawArea.setText(raw == null ? "" : raw);
         cleanedArea.setText(cleaned == null ? "" : cleaned);
         rawArea.setCaretPosition(0);
@@ -165,7 +166,29 @@ public final class PseudoForgeResultsProvider extends ComponentProviderAdapter {
         rebuildMatches();
         setVisible(true);
         toFront();
-        SwingUtilities.invokeLater(() -> cleanedArea.requestFocusInWindow());
+        SwingUtilities.invokeLater(() -> {
+            if (isVisible()) {
+                cleanedArea.requestFocusInWindow();
+            }
+        });
+    }
+
+    public void clearResult() {
+        requireEdt();
+        rawArea.setText("");
+        cleanedArea.setText("");
+        currentText = "";
+        suggestedName = "pseudoforge-result.txt";
+        summaryLabel.setText("No fresh PseudoForge result loaded");
+        setTitle("PseudoForge Review");
+        rebuildMatches();
+        setVisible(false);
+    }
+
+    private static void requireEdt() {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            throw new IllegalStateException("PseudoForge review UI must run on the EDT");
+        }
     }
 
     private void copyCleaned() {

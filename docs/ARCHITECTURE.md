@@ -26,7 +26,8 @@ flowchart TD
 | Class | Responsibility |
 | --- | --- |
 | `PseudoForgePlugin` | Plugin lifecycle, menus, context actions, background tasks, cancellation, and session cache |
-| `AnalysisSession` | Immutable per-function capture/result identity and stale-session checks |
+| `PseudoForgeService` | In-tool synchronous JSON API, deterministic by default; explicit LLM permission and EDT-only display requests |
+| `AnalysisSession` / `AnalysisSessionCache` | Per-function result without aggregate text; Program identity, address-space-aware keys, captured modification state, and tool-open lifetime checks |
 | `GhidraCaptureService` | Decompiler, High P-code, local/type/call evidence, helper captures, and focused listing slices |
 | `EngineBridge` | Locates the installed worker, launches configured CPython, enforces the single-response protocol, and terminates the process tree without blocking on inherited pipes |
 | `PseudoForgeResultsProvider` | Searchable dockable simple/side-by-side review, copy, save, warnings, and focused reports |
@@ -74,9 +75,13 @@ profile, rule, or listing evidence.
 
 ## State and write boundaries
 
-Analysis sessions are cached per open `Program` using weak keys. Durable
-results use the upstream `.forge` representation. Program changes never occur
-as a side effect of analysis or preview.
+Analysis sessions are cached by open `Program` identity and full `Address`,
+with explicit close/dispose cleanup. Capture begins with a modification/lifetime
+token; a changed or closed Program cannot publish a successful result. Cached
+lookups and queued EDT displays recheck the token. Durable results use the
+upstream `.forge` representation; its whole-program text is not retained in each
+session. Normal analysis never changes the Program. See [SERVICE.md](SERVICE.md)
+for the API, consent boundary, and verification limits.
 
 Selected renames run in one committed transaction after re-capture preflight.
 Type-assisted preview snapshots all signature-relevant Ghidra state, applies

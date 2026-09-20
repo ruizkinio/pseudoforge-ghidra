@@ -5,11 +5,8 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -31,11 +28,13 @@ import ghidra.app.plugin.PluginCategoryNames;
 import ghidra.app.plugin.ProgramPlugin;
 import ghidra.app.plugin.core.analysis.AutoAnalysisManager;
 import ghidra.app.plugin.core.decompile.DecompilerActionContext;
+import ghidra.app.services.ProgramManager;
 import ghidra.app.decompiler.ClangCaseToken;
 import ghidra.app.decompiler.ClangNode;
 import ghidra.app.decompiler.ClangToken;
 import ghidra.app.decompiler.ClangTokenGroup;
 import ghidra.framework.Application;
+import ghidra.framework.model.DomainObjectListener;
 import ghidra.framework.plugintool.PluginInfo;
 import ghidra.framework.plugintool.PluginTool;
 import ghidra.framework.plugintool.util.PluginStatus;
@@ -48,6 +47,7 @@ import ghidra.util.exception.CancelledException;
 import ghidra.util.task.Task;
 import ghidra.util.task.TaskLauncher;
 import ghidra.util.task.TaskMonitor;
+import ghidra.util.task.TaskMonitorAdapter;
 
 /**
  * Native Ghidra integration for PseudoForge's deterministic cleanup engine.
@@ -60,25 +60,31 @@ import ghidra.util.task.TaskMonitor;
     shortDescription = "Deterministic pseudocode cleanup and kernel-aware review artifacts",
     description = "Analyzes existing Ghidra decompiler output, creates side-by-side review/export " +
         "artifacts, performs focused selector/buffer analysis, and applies only explicitly " +
-        "selected validator-approved local or argument renames."
+        "selected validator-approved local or argument renames.",
+    servicesProvided = { PseudoForgeService.class },
+    servicesRequired = { ProgramManager.class }
 )
 //@formatter:on
-public final class PseudoForgePlugin extends ProgramPlugin {
+public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForgeService {
     private static final String OWNER = "PseudoForge";
     private static final Pattern CASE_LABEL = Pattern.compile(
         "^\\s*case\\s+([^:]+?)\\s*:", Pattern.CASE_INSENSITIVE);
 
-    private final Map<Program, Map<String, AnalysisSession>> sessions =
-        Collections.synchronizedMap(new WeakHashMap<>());
+    private final AnalysisSessionCache sessions = new AnalysisSessionCache();
     private final AtomicBoolean taskRunning = new AtomicBoolean();
     private final AtomicReference<TaskMonitor> activeMonitor = new AtomicReference<>();
+    private final DomainObjectListener programListener = event -> onEdt(this::clearStaleDisplay);
 
     private PseudoForgeSettings settings;
     private EngineBridge bridge;
     private PseudoForgeResultsProvider resultsProvider;
+    private AnalysisSessionCache.CaptureState displayedState;
+    private volatile boolean ready;
+    private volatile boolean disposed;
 
     public PseudoForgePlugin(PluginTool tool) {
         super(tool);
+        registerServiceProvided(PseudoForgeService.class, this);
     }
 
     @Override
@@ -88,21 +94,49 @@ public final class PseudoForgePlugin extends ProgramPlugin {
         bridge = new EngineBridge(settings);
         resultsProvider = new PseudoForgeResultsProvider(tool, getName());
         registerActions();
+        for (Program program : tool.getService(ProgramManager.class).getAllOpenPrograms()) {
+            programOpened(program);
+        }
+        ready = true;
+    }
+
+    @Override
+    protected void programOpened(Program program) {
+        if (sessions.opened(program)) {
+            program.addListener(programListener);
+        }
+        super.programOpened(program);
     }
 
     @Override
     protected void programClosed(Program program) {
-        sessions.remove(program);
+        sessions.closed(program);
+        program.removeListener(programListener);
+        onEdt(this::clearStaleDisplay);
         super.programClosed(program);
     }
 
     @Override
     public void dispose() {
-        if (bridge != null) {
-            bridge.cancel();
+        disposed = true;
+        ready = false;
+        for (Program program : sessions.openPrograms()) {
+            program.removeListener(programListener);
         }
-        if (resultsProvider != null) {
-            resultsProvider.removeFromTool();
+        sessions.dispose();
+        cancel();
+        Runnable cleanup = () -> {
+            displayedState = null;
+            if (resultsProvider != null) {
+                resultsProvider.clearResult();
+                resultsProvider.removeFromTool();
+            }
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            cleanup.run();
+        }
+        else {
+            SwingUtilities.invokeLater(cleanup);
         }
         super.dispose();
     }
@@ -267,69 +301,182 @@ public final class PseudoForgePlugin extends ProgramPlugin {
         }
 
         launchTask(spec.export() ? "PseudoForge export" : "PseudoForge analysis", monitor -> {
-            GhidraCaptureService captureService =
-                new GhidraCaptureService(settings.decompilerTimeoutSeconds());
-            Long commandValue = spec.commandValue();
-            GhidraCaptureService.CaptureBundle bundle = captureService.capture(program, function,
-                spec.focusedEntry(), commandValue, spec.helperDepth(), spec.focused(), monitor);
-            if (spec.focused() && commandValue == null) {
-                commandValue = resolveCaseFromText(bundle.rawText(), spec.cursorLine());
-                if (commandValue == null) {
-                    throw new IllegalStateException(
-                        "Could not resolve a concrete switch case under the cursor. Use the by-value action.");
+            AnalysisOutcome outcome = performAnalysis(program, function, spec, true, monitor);
+            AnalysisSession session = outcome.session();
+            Long finalCommandValue = outcome.commandValue();
+            return () -> {
+                if (!sessions.isCurrent(session)) {
+                    return;
                 }
-                JsonObject slice = GhidraCaptureService.captureDisassemblySlice(program, function,
-                    spec.focusedEntry(), commandValue.longValue(), monitor);
-                if (slice != null) {
-                    bundle.disasmSlices().add(slice);
-                }
-            }
-
-            ArtifactPaths paths = artifactPaths(program);
-            JsonObject request = new JsonObject();
-            request.addProperty("command", "analyze");
-            request.add("capture", bundle.capture());
-            request.add("helper_captures", bundle.helperCaptures());
-            request.add("helper_capture_ledger", bundle.helperCaptureLedger());
-            request.add("disasm_slices", bundle.disasmSlices());
-            JsonObject options = settings.engineOptions().deepCopy();
-            options.addProperty("projection_policy", spec.projectionPolicy());
-            options.addProperty("helper_depth", spec.helperDepth());
-            options.addProperty("target_path", paths.targetPath().toString());
-            options.addProperty("forge_path", paths.forgePath().toString());
-            if (spec.export()) {
-                options.addProperty("output_dir", paths.outputDirectory().toString());
-            }
-            if (commandValue != null) {
-                JsonArray values = new JsonArray();
-                values.add(Long.toUnsignedString(commandValue.longValue()));
-                options.add("case_values", values);
-                options.addProperty("case_report", spec.reportKind());
-            }
-            if (spec.focused()) {
-                // Upstream targeted buffer/selector analysis is deterministic-only.
-                options.addProperty("force_deterministic", true);
-            }
-            request.add("options", options);
-            monitor.setMessage(spec.focused() ? "Running deterministic focused PseudoForge analysis"
-                    : "Running PseudoForge analysis");
-            JsonObject response = bridge.invoke(request, monitor);
-            AnalysisSession session = sessionFromResponse(program, function, response);
-            cacheSession(session);
-
-            Long finalCommandValue = commandValue;
-            SwingUtilities.invokeLater(() -> {
                 if (showPreview) {
                     showSession(session, spec.focused(), finalCommandValue, spec.reportKind());
                 }
                 if (completion != null) {
                     completion.accept(session);
                 }
-            });
+            };
         });
     }
 
-    private AnalysisSession sessionFromResponse(Program program, Function function,
+    private AnalysisOutcome performAnalysis(Program program, Function function, AnalysisSpec spec,
+            boolean allowLlm, TaskMonitor monitor) throws Exception {
+        if (SwingUtilities.isEventDispatchThread()) {
+            throw new IllegalStateException("Synchronous PseudoForge analysis must run off the EDT");
+        }
+        if (!ready || disposed) {
+            throw new IllegalStateException("PseudoForge is not available");
+        }
+        if (program == null || function == null || function.getProgram() != program) {
+            throw new IllegalArgumentException("Program and function must identify the same open program");
+        }
+        AnalysisSessionCache.CaptureState state = sessions.snapshot(program);
+        Address entry = function.getEntryPoint();
+        String name = function.getName();
+        monitor.checkCancelled();
+        GhidraCaptureService captureService =
+            new GhidraCaptureService(settings.decompilerTimeoutSeconds());
+        Long commandValue = spec.commandValue();
+        GhidraCaptureService.CaptureBundle bundle = captureService.capture(program, function,
+            spec.focusedEntry(), commandValue, spec.helperDepth(), spec.focused(), monitor);
+        if (spec.focused() && commandValue == null) {
+            commandValue = resolveCaseFromText(bundle.rawText(), spec.cursorLine());
+            if (commandValue == null) {
+                throw new IllegalStateException(
+                    "Could not resolve a concrete switch case under the cursor. Use the by-value action.");
+            }
+            JsonObject slice = GhidraCaptureService.captureDisassemblySlice(program, function,
+                spec.focusedEntry(), commandValue.longValue(), monitor);
+            if (slice != null) {
+                bundle.disasmSlices().add(slice);
+            }
+        }
+
+        monitor.checkCancelled();
+        sessions.requireCurrent(state);
+        ArtifactPaths paths = artifactPaths(program);
+        JsonObject request = new JsonObject();
+        request.addProperty("command", "analyze");
+        request.add("capture", bundle.capture());
+        request.add("helper_captures", bundle.helperCaptures());
+        request.add("helper_capture_ledger", bundle.helperCaptureLedger());
+        request.add("disasm_slices", bundle.disasmSlices());
+        JsonObject options = settings.engineOptions().deepCopy();
+        options.addProperty("projection_policy", spec.projectionPolicy());
+        options.addProperty("helper_depth", spec.helperDepth());
+        options.addProperty("target_path", paths.targetPath().toString());
+        options.addProperty("forge_path", paths.forgePath().toString());
+        if (spec.export()) {
+            options.addProperty("output_dir", paths.outputDirectory().toString());
+        }
+        if (commandValue != null) {
+            JsonArray values = new JsonArray();
+            values.add(Long.toUnsignedString(commandValue.longValue()));
+            options.add("case_values", values);
+            options.addProperty("case_report", spec.reportKind());
+        }
+        if (spec.focused() || !allowLlm) {
+            options.addProperty("force_deterministic", true);
+        }
+        request.add("options", options);
+        monitor.setMessage(spec.focused() ? "Running deterministic focused PseudoForge analysis"
+                : "Running PseudoForge analysis");
+        monitor.checkCancelled();
+        sessions.requireCurrent(state);
+        JsonObject response = bridge.invoke(request, monitor);
+        monitor.checkCancelled();
+        sessions.requireCurrent(state);
+        AnalysisSession session = sessionFromResponse(program, entry, name, response);
+        monitor.checkCancelled();
+        sessions.put(state, session);
+        return new AnalysisOutcome(session, commandValue);
+    }
+
+    @Override
+    public String analyzeFunction(Program program, Function function, String projectionPolicy,
+            boolean export, boolean allowLlm, TaskMonitor monitor) throws Exception {
+        if (SwingUtilities.isEventDispatchThread()) {
+            throw new IllegalStateException("Synchronous PseudoForge analysis must run off the EDT");
+        }
+        if (program == null || function == null || function.getProgram() != program) {
+            throw new IllegalArgumentException("Program and function must identify the same open program");
+        }
+        if (!ready || disposed) {
+            throw new IllegalStateException("PseudoForge is not available");
+        }
+        String policy = projectionPolicy == null || projectionPolicy.isBlank()
+                ? "balanced" : projectionPolicy;
+        if (!List.of("review_only", "balanced", "aggressive_preview").contains(policy)) {
+            throw new IllegalArgumentException("Unsupported projection policy: " + policy);
+        }
+        if (!taskRunning.compareAndSet(false, true)) {
+            throw new IllegalStateException("Another PseudoForge operation is already running");
+        }
+
+        TaskMonitor effectiveMonitor = monitor == null || monitor == TaskMonitor.DUMMY
+                ? new TaskMonitorAdapter(true) : monitor;
+        activeMonitor.set(effectiveMonitor);
+        AnalysisSession session = null;
+        try {
+            onEdt(() -> tool.contextChanged(null));
+            AnalysisSpec spec = export ? AnalysisSpec.export(policy) : AnalysisSpec.normal(policy);
+            session = performAnalysis(program, function, spec, allowLlm, effectiveMonitor).session();
+            String json = session.result().toString();
+            effectiveMonitor.checkCancelled();
+            if (disposed || !sessions.isCurrent(session)) {
+                throw new IllegalStateException("Program changed or closed during PseudoForge analysis");
+            }
+            return json;
+        }
+        catch (Exception error) {
+            if (session != null) {
+                sessions.remove(session);
+            }
+            throw error;
+        }
+        finally {
+            activeMonitor.compareAndSet(effectiveMonitor, null);
+            taskRunning.set(false);
+            onEdt(() -> tool.contextChanged(null));
+        }
+    }
+
+    @Override
+    public String getCachedResult(Program program, Address entryPoint) {
+        AnalysisSession session = program == null || entryPoint == null
+                ? null : sessionFor(program, entryPoint);
+        if (session == null) {
+            return "";
+        }
+        String json = session.result().toString();
+        return !disposed && sessions.isCurrent(session) ? json : "";
+    }
+
+    @Override
+    public boolean showCachedResult(Program program, Address entryPoint) {
+        AnalysisSession session = program == null || entryPoint == null
+                ? null : sessionFor(program, entryPoint);
+        if (session == null) {
+            return false;
+        }
+        onEdt(() -> showSession(session, false, null, ""));
+        return true;
+    }
+
+    @Override
+    public boolean cancel() {
+        TaskMonitor monitor = activeMonitor.get();
+        boolean cancelled = false;
+        if (monitor != null) {
+            monitor.cancel();
+            cancelled = true;
+        }
+        if (bridge != null) {
+            cancelled |= bridge.cancel();
+        }
+        return cancelled;
+    }
+
+    private AnalysisSession sessionFromResponse(Program program, Address entry, String name,
             JsonObject response) {
         String raw = response.has("raw_text") ? response.get("raw_text").getAsString() : "";
         String cleaned = response.has("cleaned_text") ? response.get("cleaned_text").getAsString() : "";
@@ -340,15 +487,19 @@ public final class PseudoForgePlugin extends ProgramPlugin {
         int flows = size(plan, "flow_rewrites");
         int warnings = response.has("warnings") ? response.getAsJsonArray("warnings").size() : 0;
         String llm = response.has("llm_status") ? response.get("llm_status").getAsString() : "disabled";
-        String summary = function.getName() + " @ " + function.getEntryPoint() + "  |  " +
+        String summary = name + " @ " + entry + "  |  " +
             renames + " rename candidate(s)  |  " + flows + " flow rewrite(s)  |  " +
             warnings + " warning(s)  |  LLM: " + llm;
-        return new AnalysisSession(program, function.getEntryPoint(), function.getName(), fingerprint,
+        return new AnalysisSession(program, entry, name, fingerprint,
             raw, cleaned, summary, forgePath, response);
     }
 
     private void showSession(AnalysisSession session, boolean focused, Long commandValue,
             String reportKind) {
+        AnalysisSessionCache.CaptureState state = sessions.stateFor(session);
+        if (disposed || state == null) {
+            return;
+        }
         String content = session.cleanedText();
         String title = "PseudoForge: " + session.functionName() + " " + session.entryPoint();
         String filename = safeName(session.functionName()) + ".cleaned.cpp";
@@ -359,6 +510,10 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             title = "PseudoForge " + reportKind + " analysis: " + session.functionName() + " " + value;
             filename = safeName(session.functionName()) + "-" + value + "-" + reportKind + ".md";
         }
+        if (!sessions.isCurrent(session)) {
+            return;
+        }
+        displayedState = state;
         resultsProvider.showResult(title, session.rawText(), content, session.summary(), filename,
             "side_by_side".equals(settings.previewMode()));
         tool.setStatusInfo("PseudoForge analysis complete for " + session.functionName());
@@ -374,7 +529,9 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             showSession(session, false, null, "");
             return;
         }
-        loadForgeSections(function.getEntryPoint(), false);
+        Msg.showInfo(this, tool.getToolFrame(), "PseudoForge",
+            "No fresh result for this function. Run Analyze current function again.\n" +
+                "Historical .forge sections are available through Analyzed functions.");
     }
 
     private void showAnalyzedFunctions() {
@@ -382,12 +539,14 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             Msg.showInfo(this, tool.getToolFrame(), "PseudoForge", "Open a program first.");
             return;
         }
-        loadForgeSections(null, true);
+        loadForgeSections();
     }
 
-    private void loadForgeSections(Address requestedEntry, boolean choose) {
+    private void loadForgeSections() {
         ArtifactPaths paths;
+        AnalysisSessionCache.CaptureState state;
         try {
+            state = sessions.snapshot(currentProgram);
             paths = artifactPaths(currentProgram);
         }
         catch (Exception error) {
@@ -406,43 +565,36 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             request.addProperty("path", paths.forgePath().toString());
             JsonObject response = bridge.invoke(request, monitor);
             JsonArray sections = response.getAsJsonArray("sections");
-            SwingUtilities.invokeLater(() -> showForgeSections(paths.forgePath(), sections,
-                requestedEntry, choose));
+            return () -> {
+                if (sessions.isCurrent(state)) {
+                    showForgeSections(state, paths.forgePath(), sections);
+                }
+            };
         });
     }
 
-    private void showForgeSections(Path forgePath, JsonArray sections, Address requestedEntry,
-            boolean choose) {
+    private void showForgeSections(AnalysisSessionCache.CaptureState state, Path forgePath,
+            JsonArray sections) {
         if (sections == null || sections.isEmpty()) {
             Msg.showInfo(this, tool.getToolFrame(), "PseudoForge", "The .forge file has no sections.");
             return;
         }
-        JsonObject selected = null;
-        if (requestedEntry != null) {
-            for (JsonElement element : sections) {
-                JsonObject section = element.getAsJsonObject();
-                if (addressMatches(section.get("ea"), requestedEntry)) {
-                    selected = section;
-                    break;
-                }
-            }
+        AnalyzedFunctionsDialog dialog = new AnalyzedFunctionsDialog(sections);
+        tool.showDialog(dialog);
+        if (!sessions.isCurrent(state)) {
+            return;
         }
-        if (choose) {
-            AnalyzedFunctionsDialog dialog = new AnalyzedFunctionsDialog(sections);
-            tool.showDialog(dialog);
-            selected = dialog.selectedSection();
-        }
+        JsonObject selected = dialog.selectedSection();
         if (selected == null) {
-            Msg.showInfo(this, tool.getToolFrame(), "PseudoForge",
-                requestedEntry == null ? "No analyzed function selected."
-                        : "The current function is not present in the aggregate .forge file.");
             return;
         }
         String name = selected.get("name").getAsString();
         String raw = selected.has("raw_pseudocode") ? selected.get("raw_pseudocode").getAsString() : "";
         String text = selected.get("text").getAsString();
-        resultsProvider.showResult("PseudoForge cached: " + name, raw, text,
-            "Cached aggregate section from " + forgePath, forgePath.getFileName().toString(),
+        displayedState = state;
+        resultsProvider.showResult("PseudoForge historical: " + name, raw, text,
+            "Historical section (freshness not verified) from " + forgePath,
+            forgePath.getFileName().toString(),
             "side_by_side".equals(settings.previewMode()));
     }
 
@@ -461,12 +613,15 @@ public final class PseudoForgePlugin extends ProgramPlugin {
     }
 
     private void chooseAndApplyRenames(AnalysisSession session) {
+        if (!sessions.isCurrent(session)) {
+            return;
+        }
         JsonObject plan = session.result().getAsJsonObject("plan");
         JsonArray renames = plan == null ? null : plan.getAsJsonArray("renames");
         RenameSelectionDialog dialog = new RenameSelectionDialog(renames);
         tool.showDialog(dialog);
         List<JsonObject> selected = dialog.selectedRenames();
-        if (selected.isEmpty()) {
+        if (selected.isEmpty() || !sessions.isCurrent(session)) {
             return;
         }
         Function function = session.program().getFunctionManager().getFunctionAt(session.entryPoint());
@@ -476,23 +631,21 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             return;
         }
         launchTask("Apply PseudoForge renames", monitor -> {
+            if (!sessions.isCurrent(session)) {
+                throw new IllegalStateException("PseudoForge result is stale; run analysis again");
+            }
             RenameApplier.ApplyResult result = RenameApplier.apply(session.program(), function, session,
                 selected, new GhidraCaptureService(settings.decompilerTimeoutSeconds()), monitor);
             if (!result.applied().isEmpty()) {
-                synchronized (sessions) {
-                    Map<String, AnalysisSession> programSessions = sessions.get(session.program());
-                    if (programSessions != null) {
-                        programSessions.remove(addressKey(session.entryPoint()));
-                    }
-                }
+                sessions.remove(session);
             }
-            SwingUtilities.invokeLater(() -> Msg.showInfo(this, tool.getToolFrame(),
+            return () -> Msg.showInfo(this, tool.getToolFrame(),
                 "PseudoForge rename apply",
                 "Applied: " + result.applied().size() + "\n" +
                     String.join("\n", result.applied()) +
                     (result.rejected().isEmpty() ? "" : "\n\nRejected: " +
                         result.rejected().size() + "\n" + String.join("\n", result.rejected())) +
-                    "\n\nRe-run analysis before applying more renames."));
+                    "\n\nRe-run analysis before applying more renames.");
         });
     }
 
@@ -507,6 +660,9 @@ public final class PseudoForgePlugin extends ProgramPlugin {
     }
 
     private void confirmTypeAssistedPreview(AnalysisSession session) {
+        if (!sessions.isCurrent(session)) {
+            return;
+        }
         JsonObject proposal = session.result().getAsJsonObject("prototype_proposal");
         if (proposal == null) {
             Msg.showWarn(this, tool.getToolFrame(), "PseudoForge type-assisted preview",
@@ -530,7 +686,7 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             "PseudoForge type-assisted preview",
             "Temporarily apply this prototype, re-decompile, and restore the exact signature?\n\n" +
                 prototype + "\n\nCorrections:\n" + jsonLines(corrections));
-        if (choice != OptionDialog.YES_OPTION) {
+        if (choice != OptionDialog.YES_OPTION || !sessions.isCurrent(session)) {
             return;
         }
         Function function = session.program().getFunctionManager().getFunctionAt(session.entryPoint());
@@ -540,15 +696,30 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             return;
         }
         launchTask("PseudoForge type-assisted preview", monitor -> {
+            if (!sessions.isCurrent(session)) {
+                throw new IllegalStateException("PseudoForge result is stale; run analysis again");
+            }
+            AnalysisSessionCache.CaptureState lifetime = sessions.snapshot(session.program());
             TypeAssistedPreviewService.PreviewResult result = TypeAssistedPreviewService.run(tool,
                 session.program(), function, session, bridge, settings, monitor);
-            SwingUtilities.invokeLater(() -> resultsProvider.showResult(
-                "PseudoForge type-assisted preview: " + session.functionName(),
-                result.improvedRaw(), result.cleanedText(),
-                "Temporary prototype was decompiled and the exact signature was restored. Original: " +
-                    result.originalPrototype(),
-                safeName(session.functionName()) + "-type-assisted.cleaned.cpp",
-                "side_by_side".equals(settings.previewMode())));
+            if (!sessions.isOpen(lifetime)) {
+                return null;
+            }
+            // The explicit temporary transaction changes the modification number even after restore.
+            AnalysisSessionCache.CaptureState restored = sessions.snapshot(session.program());
+            return () -> {
+                if (!sessions.isCurrent(restored)) {
+                    return;
+                }
+                displayedState = restored;
+                resultsProvider.showResult(
+                    "PseudoForge type-assisted preview: " + session.functionName(),
+                    result.improvedRaw(), result.cleanedText(),
+                    "Temporary prototype was decompiled and the exact signature was restored. Original: " +
+                        result.originalPrototype(),
+                    safeName(session.functionName()) + "-type-assisted.cleaned.cpp",
+                    "side_by_side".equals(settings.previewMode()));
+            };
         });
     }
 
@@ -613,25 +784,21 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             }
             JsonObject status = bridge.invoke(request, monitor);
             String message = formatSettingsSummary(status, program);
-            SwingUtilities.invokeLater(() -> Msg.showInfo(this, tool.getToolFrame(),
-                "PseudoForge settings", message));
+            return () -> Msg.showInfo(this, tool.getToolFrame(), "PseudoForge settings", message);
         });
     }
 
     private void cancelCurrentTask() {
-        TaskMonitor monitor = activeMonitor.get();
-        boolean cancelled = false;
-        if (monitor != null) {
-            monitor.cancel();
-            cancelled = true;
-        }
-        cancelled |= bridge.cancel();
+        boolean cancelled = cancel();
         Msg.showInfo(this, tool.getToolFrame(), "PseudoForge",
             cancelled ? "Cancellation requested. The current decompiler/provider call may finish first."
                     : "No PseudoForge operation is running.");
     }
 
     private void launchTask(String title, TaskWork work) {
+        if (!ready || disposed) {
+            return;
+        }
         if (!taskRunning.compareAndSet(false, true)) {
             Msg.showInfo(this, tool.getToolFrame(), "PseudoForge",
                 "Another PseudoForge analyze/export/apply operation is already running.");
@@ -641,20 +808,30 @@ public final class PseudoForgePlugin extends ProgramPlugin {
             @Override
             public void run(TaskMonitor monitor) throws CancelledException {
                 activeMonitor.set(monitor);
+                Runnable completion = null;
                 try {
-                    work.run(monitor);
+                    if (disposed) {
+                        throw new CancelledException();
+                    }
+                    monitor.checkCancelled();
+                    completion = work.run(monitor);
+                    monitor.checkCancelled();
                 }
                 catch (CancelledException cancelled) {
-                    SwingUtilities.invokeLater(() -> tool.setStatusInfo(title + " cancelled"));
+                    onEdt(() -> tool.setStatusInfo(title + " cancelled"));
                     throw cancelled;
                 }
                 catch (Exception error) {
-                    SwingUtilities.invokeLater(() -> showError(title + " failed", error));
+                    onEdt(() -> showError(title + " failed", error));
                 }
                 finally {
                     activeMonitor.compareAndSet(monitor, null);
                     taskRunning.set(false);
-                    SwingUtilities.invokeLater(() -> tool.contextChanged(null));
+                    onEdt(() -> tool.contextChanged(null));
+                }
+                // Follow-up actions may start another task, so release the operation gate first.
+                if (completion != null) {
+                    onEdt(completion);
                 }
             }
         };
@@ -664,6 +841,27 @@ public final class PseudoForgePlugin extends ProgramPlugin {
 
     private void showError(String title, Throwable error) {
         Msg.showError(this, tool.getToolFrame(), title, error.getMessage(), error);
+    }
+
+    private void onEdt(Runnable work) {
+        Runnable guarded = () -> {
+            if (!disposed) {
+                work.run();
+            }
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            guarded.run();
+        }
+        else {
+            SwingUtilities.invokeLater(guarded);
+        }
+    }
+
+    private void clearStaleDisplay() {
+        if (displayedState != null && !sessions.isCurrent(displayedState)) {
+            displayedState = null;
+            resultsProvider.clearResult();
+        }
     }
 
     private Function functionForContext(ActionContext context) {
@@ -866,35 +1064,8 @@ public final class PseudoForgePlugin extends ProgramPlugin {
         return new ArtifactPaths(target, forge, output);
     }
 
-    private void cacheSession(AnalysisSession session) {
-        synchronized (sessions) {
-            sessions.computeIfAbsent(session.program(), ignored -> new LinkedHashMap<>())
-                    .put(addressKey(session.entryPoint()), session);
-        }
-    }
-
     private AnalysisSession sessionFor(Program program, Address entry) {
-        synchronized (sessions) {
-            Map<String, AnalysisSession> programSessions = sessions.get(program);
-            return programSessions == null ? null : programSessions.get(addressKey(entry));
-        }
-    }
-
-    private static String addressKey(Address address) {
-        return address == null ? "" : address.getAddressSpace().getName() + ":" +
-            Long.toUnsignedString(address.getOffset());
-    }
-
-    private static boolean addressMatches(JsonElement value, Address address) {
-        if (value == null || address == null) {
-            return false;
-        }
-        try {
-            return new BigInteger(value.getAsString()).longValue() == address.getOffset();
-        }
-        catch (RuntimeException error) {
-            return false;
-        }
+        return disposed ? null : sessions.get(program, entry);
     }
 
     private static int size(JsonObject object, String member) {
@@ -927,13 +1098,16 @@ public final class PseudoForgePlugin extends ProgramPlugin {
 
     @FunctionalInterface
     private interface TaskWork {
-        void run(TaskMonitor monitor) throws Exception;
+        Runnable run(TaskMonitor monitor) throws Exception;
     }
 
     private record CursorCase(Long value, Address entry, int line) {
     }
 
     private record ArtifactPaths(Path targetPath, Path forgePath, Path outputDirectory) {
+    }
+
+    private record AnalysisOutcome(AnalysisSession session, Long commandValue) {
     }
 
     private record AnalysisSpec(boolean export, boolean focused, String projectionPolicy,

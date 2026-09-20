@@ -5,7 +5,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
+from unittest import mock
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -176,6 +178,70 @@ class GhidraWorkerTests(unittest.TestCase):
             response["plan"]["rule_report"],
         )
         self.assertIn("# PseudoForge Buffer Contract Deep Analysis", response["case_report"])
+
+    def test_nonfocused_service_schema_and_deterministic_provider_bypass(self) -> None:
+        from data.python import pseudoforge_ghidra_worker as worker
+
+        for export in (False, True):
+            with self.subTest(export=export), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                request = {
+                    "command": "analyze",
+                    "capture": {
+                        "name": "Example",
+                        "ea": "0x401000",
+                        "source_path": str(root / "sample.bin"),
+                        "pseudocode": "int Example(void) { return 0; }\n",
+                    },
+                    "helper_captures": [],
+                    "helper_capture_ledger": [],
+                    "disasm_slices": [],
+                    "options": {
+                        "projection_policy": "balanced",
+                        "helper_depth": 1,
+                        "target_path": str(root / "sample.bin"),
+                        "forge_path": str(root / "sample.forge"),
+                        "force_deterministic": True,
+                        "llm": {"enabled": True, "provider": "must-not-be-created"},
+                    },
+                }
+                if export:
+                    request["options"]["output_dir"] = str(root / "export")
+                original = deepcopy(request)
+                with mock.patch.object(
+                    worker, "_rename_provider", side_effect=AssertionError("provider attempted")
+                ) as provider:
+                    response = worker._analyze(request)
+                provider.assert_not_called()
+                self.assertEqual(original, request)
+                self.assertEqual("forced_deterministic", response["llm_status"])
+                self.assertTrue(response["ok"])
+                self.assertEqual("analyze", response["command"])
+                self.assertEqual("Example", response["function"])
+                self.assertEqual(0x401000, response["ea"])
+                self.assertEqual("", response["case_report"])
+                self.assertIsInstance(response["plan"], dict)
+                self.assertIsInstance(response["prototype_proposal"], dict)
+                self.assertIsInstance(response["warnings"], list)
+                self.assertEqual("balanced", response["plan"]["projection_policy"])
+                self.assertEqual(str(root / "sample.forge"), response["forge_path"])
+                self.assertTrue((root / "sample.forge").is_file())
+                self.assertEqual(export, "cleaned_pseudocode" in response["artifacts"])
+                # The worker still supplies the aggregate; the Java session strips it.
+                self.assertIn("Example", response["forge_text"])
+
+    def test_nonforced_analysis_preserves_configured_provider_selection(self) -> None:
+        from data.python import pseudoforge_ghidra_worker as worker
+
+        capture = worker._capture_from_request({
+            "name": "Example", "ea": "0x401000",
+            "pseudocode": "int Example(void) { return 0; }\n",
+        })
+        configured = {"enabled": True, "provider": "mocked-provider"}
+        with mock.patch.object(worker, "_rename_provider", return_value=None) as provider:
+            _, status = worker._build_plan({"options": {"llm": configured}}, capture, {}, [])
+        provider.assert_called_once_with(configured)
+        self.assertEqual("disabled", status)
 
     def test_ghidra_default_identifiers_are_adapted_and_restored_everywhere(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

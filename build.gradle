@@ -14,3 +14,27 @@ if (!extensionBuild.isFile()) {
 }
 
 apply from: extensionBuild
+
+// Task-level filters also cover Ghidra's nested from(...) specifications.
+['buildExtension', 'zipSource'].each { taskName ->
+    tasks.named(taskName, Zip) {
+        exclude '**/__pycache__/**', '**/*.pyc', '**/*.pyo'
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    useJUnit()
+    systemProperty 'java.awt.headless', 'true'
+    systemProperty 'java.io.tmpdir', layout.buildDirectory.dir('test-temp').get().asFile.absolutePath
+    doFirst {
+        layout.buildDirectory.dir('test-temp').get().asFile.mkdirs()
+    }
+}

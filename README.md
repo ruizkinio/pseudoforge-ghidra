@@ -79,8 +79,9 @@ Ghidra itself is not included.
 4. Review the dockable result. Change preview mode through **Tools >
    PseudoForge > Configure preview mode...** if needed.
 
-Running while Ghidra auto analysis is still active is allowed, but the capture
-will reflect partial analysis.
+Running while Ghidra auto analysis is still active is allowed, but any Program
+change during capture or worker execution rejects the result. For reliable
+results, wait for auto analysis to finish before starting PseudoForge.
 
 ## Headless use
 
@@ -116,6 +117,7 @@ configuration; use a restricted key and protect that file.
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [In-tool service contract and verification limits](docs/SERVICE.md)
 - [Compatibility](docs/COMPATIBILITY.md)
 - [Verification report](docs/VERIFICATION.md)
 - [Screenshot and media guide](docs/SCREENSHOTS.md)
@@ -148,6 +150,10 @@ the version shipped by Ghidra 12.0. The host-independent worker tests run with:
 ```bash
 python3 -m unittest -v tests.test_ghidra_worker
 ```
+
+Cache/lifecycle and service API unit tests run with `./gradlew test` (or
+`.\gradlew.bat test` on Windows) against the selected Ghidra installation without
+opening a program or installing the extension.
 
 ## License
 

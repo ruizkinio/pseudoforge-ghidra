@@ -67,3 +67,50 @@ analysis schemas, artifacts, validation gates, and safety behavior, with native
 Ghidra evidence substituted at the host boundary. Passing this matrix is strong
 evidence for that target; it is not a mathematically honest guarantee that no
 future binary, provider, platform, or Ghidra configuration can expose a defect.
+
+## 2026-09-20: Source packaging verification
+
+Fresh source verification used Ghidra 12.0, Gradle 9.2.1, Temurin 25.0.2+10,
+and CPython 3.11.0. This is separate from the historical runtime checks above.
+
+Inspection of the installed `support/buildExtension.gradle` confirmed that
+`buildExtension` copies the project through a child `from(project.projectDir)`
+specification; `zipSource` separately packages `src/main/java/`.
+[Gradle's CopySpec documentation](https://docs.gradle.org/current/userguide/working_with_files.html#sec:filtering_files)
+confirms that task-level exclusions apply to child specifications. Both archive
+tasks now exclude `**/__pycache__/**`, `**/*.pyc`, and `**/*.pyo` without excluding
+Python source or removing caches from the working tree.
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.2.10-hotspot'
+$env:GHIDRA_INSTALL_DIR = 'C:\Program Files\Ghidra'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+python -B -m unittest -v tests.test_ghidra_worker
+.\gradlew.bat test buildExtension --offline --no-daemon --console=plain `
+  --rerun-tasks --no-build-cache --info `
+  "-Dorg.gradle.java.home=$env:JAVA_HOME" `
+  -Dorg.gradle.java.installations.auto-download=false
+```
+
+| Check | Observed result |
+| --- | --- |
+| Python worker suite | 9 passed |
+| Fresh Java test XML, checked against testcase elements | 13 cache/schema tests + 3 service tests; 0 failures, errors, or skips |
+| Forced offline `test buildExtension` | Pass; 6 actionable tasks executed with the specified JDK |
+| Extension and nested source ZIP entry names | Zero `__pycache__` directories, `.pyc`, or `.pyo` entries |
+| `data/python` paths and SHA-256 hashes versus non-cache source | All 259 assets preserved: 191 `.py` files and 68 supporting files |
+| All packaged `.py` paths and hashes versus checkout | 192 match, including the worker test file outside `data/python` |
+| Nested source ZIP versus checkout | All 14 Java sources match, including `PseudoForgeService.java` |
+| Packaged service interface | Both analysis overloads, cache/display methods, and cancellation intact; Java 21 bytecode (major 65) |
+| Extracted packaged worker ping | `ok=true`, version `0.1.8`, adapter `ghidra_high_pcode_v1` |
+
+The earlier count of 259 Python assets did not include the 97 additional cache
+files. The source packaging change omits those caches; it does not modify the
+bundled engine. The generated artifact is
+`dist/ghidra_12.0_PUBLIC_20260920_PseudoForgeGhidra.zip`. Its final SHA-256 and
+entry/test manifests are recorded with the verification logs outside the
+checkout, since this document itself is included in the ZIP.
+
+No generated caches or archives were manually edited or deleted. No live Ghidra
+program, installation, commit, or push was involved. Unit tests and packaging
+checks do not establish live service discovery, UI, or mutation-path behavior.
