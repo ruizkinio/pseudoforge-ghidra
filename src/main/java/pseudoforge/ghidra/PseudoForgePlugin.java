@@ -84,7 +84,6 @@ public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForg
 
     public PseudoForgePlugin(PluginTool tool) {
         super(tool);
-        registerServiceProvided(PseudoForgeService.class, this);
     }
 
     @Override
@@ -156,7 +155,7 @@ public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForg
         addAction("Analyze buffer contract by case value",
             List.of("Analyze buffer contract by case value..."), true, null, true,
             context -> analyzePromptedCase(context, "buffer"));
-        addAction("Analyze IOCTL/selector path...",
+        addAction("Analyze IOCTL/selector path", "Analyze IOCTL/selector path...",
             List.of("Selector Analysis", "Analyze IOCTL/selector path..."), true,
             "ctrl alt I", true, context -> analyzeSelectorPath(context));
         addAction("Cancel current operation", List.of("Cancel current operation"), false,
@@ -179,7 +178,14 @@ public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForg
 
     private void addAction(String actionName, List<String> relativeMenuPath, boolean popup,
             String keyBinding, boolean requiresFunction, Consumer<ActionContext> handler) {
-        DockingAction action = new DockingAction(actionName, getName()) {
+        addAction(actionName, actionName, relativeMenuPath, popup, keyBinding, requiresFunction,
+            handler);
+    }
+
+    private void addAction(String actionId, String displayName, List<String> relativeMenuPath,
+            boolean popup, String keyBinding, boolean requiresFunction,
+            Consumer<ActionContext> handler) {
+        DockingAction action = new DockingAction(actionId, getName()) {
             @Override
             public void actionPerformed(ActionContext context) {
                 handler.accept(context);
@@ -187,7 +193,7 @@ public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForg
 
             @Override
             public boolean isEnabledForContext(ActionContext context) {
-                if ("Cancel current operation".equals(actionName)) {
+                if ("Cancel current operation".equals(actionId)) {
                     return taskRunning.get();
                 }
                 if (!requiresFunction) {
@@ -202,14 +208,14 @@ public final class PseudoForgePlugin extends ProgramPlugin implements PseudoForg
         menu.addAll(relativeMenuPath);
         action.setMenuBarData(new MenuData(menu.toArray(String[]::new), null, "PseudoForge"));
         if (popup) {
-            action.setPopupMenuData(new MenuData(new String[] { "PseudoForge", actionName },
+            action.setPopupMenuData(new MenuData(new String[] { "PseudoForge", displayName },
                 null, "PseudoForge"));
         }
         if (keyBinding != null && !keyBinding.isBlank()) {
             action.setKeyBindingData(new KeyBindingData(keyBinding));
         }
-        action.setDescription(actionName);
-        action.setHelpLocation(new HelpLocation("PseudoForge", helpAnchor(actionName)));
+        action.setDescription(displayName);
+        action.setHelpLocation(new HelpLocation("PseudoForge", helpAnchor(displayName)));
         tool.addAction(action);
     }
 

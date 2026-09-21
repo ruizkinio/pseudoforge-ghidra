@@ -114,3 +114,128 @@ checkout, since this document itself is included in the ZIP.
 No generated caches or archives were manually edited or deleted. No live Ghidra
 program, installation, commit, or push was involved. Unit tests and packaging
 checks do not establish live service discovery, UI, or mutation-path behavior.
+
+## 2026-09-20: Automatic service lifecycle follow-up
+
+Fresh local and remote checks confirmed the clean published baseline
+`acde77dfec3a6421f19e751b847a312d2b870099` on `improve/mcp-service-bridge`.
+The separate integration owner reported an isolated stock-Ghidra GUI child
+exiting 1 with "The same Service implementation cannot be added more than once."
+This follow-up does not claim a successful GUI rerun.
+
+The installed Ghidra 12.0 `Project-src.zip` and `Project.jar` bytecode confirm
+the lifecycle: `Plugin` queues advertised interfaces implemented by the plugin
+in its base constructor. The explicit `registerServiceProvided(..., this)` in
+`PseudoForgePlugin` queued the same interface/instance a second time.
+`PluginManager` calls `initServices()` after construction and before `init()`;
+publishing the duplicate queue entries triggers `ServiceManager.addService()`'s
+duplicate-instance assertion. Removing only the explicit registration lets the
+framework publish the service once, preserving the annotation and interface.
+
+On removal, `PluginManager` invokes `Plugin.cleanup()`, which calls `dispose()`
+before removing the service listener and unregistering services. There was no
+explicit deregistration in `PseudoForgePlugin` to remove. Its disposal guards,
+resource cleanup, superclass disposal, and service call contracts are unchanged.
+
+Using the JDK/Ghidra paths and forced offline commands above, fresh checks passed:
+16 Java tests (13 cache/schema and 3 service API tests), 9 worker tests, and
+`test buildExtension`, all with exit code 0. XML testcase counts were checked.
+Packaged bytecode retains the service annotation, implemented interface, and
+stock superclass constructor call, with no manual service registration/removal
+references. The five service methods and Java 21 bytecode target remain intact.
+Both ZIPs contain zero Python cache entries; all 259 Python assets and 14 Java
+sources match the checkout. The extracted worker ping reports `ok=true`, engine
+`0.1.8`, and adapter `ghidra_high_pcode_v1`. Full JAR, extension ZIP, and source
+ZIP SHA-256 values are recorded in the external verification manifest.
+
+These are source, bytecode, unit-test, and packaging checks, not a managed-tool
+lifecycle test. No fake service registry, reflection-based registration bypass,
+or replacement loader was introduced. The separate real-GUI owner must rerun
+the stock-loader/managed-PluginTool fixture with the new artifact before GUI
+success or publication is claimed. No live user Ghidra, preferences, installed
+extensions, sibling repository, commit, or push was touched by this follow-up.
+
+## 2026-09-20: Stable action IDs and display labels
+
+The separate GUI owner reported that the service-registration fix passed its
+previous failure point, then the selector action failed key-binding option
+validation. The reported second child ran 6.156 seconds and exited 2; zero
+remaining owned-job processes is not a GUI success. The failed fixture roots were
+not modified or force-cleaned by this follow-up.
+
+Installed Ghidra 12.0 sources confirm that `DockingAction.getFullName()` combines
+the internal action name and owner. `ToolActions` uses that full name for
+`ToolOptions.registerOption()` and `getActionTrigger()`. The latter reaches
+`AbstractOptions.validateOptionName()`, which rejects unquoted consecutive `.`
+delimiters. The original internal selector name contained `...`. Inspection
+covered all 14 configured actions; only this internal name was invalid.
+
+The selector now has the stable ID `Analyze IOCTL/selector path` and the separate
+display label `Analyze IOCTL/selector path...`. A small `addAction` overload keeps
+the existing behavior for the other actions. Menu-bar and popup labels,
+descriptions, help anchors, `Ctrl+Alt+I`, all other shortcuts, handlers, and
+opt-in mutation boundaries are unchanged. The earlier one-line automatic
+service-registration fix remains in place; Ghidra's validator was not changed.
+
+`PseudoForgeActionNamesTest` reads the actual registration arguments from the
+compiled plugin using the ASM libraries already supplied by Ghidra. It checks
+all 14 IDs and configured default bindings through real, in-memory `ToolOptions`
+and an XML round-trip, without constructing a PluginTool or invoking handlers.
+Before the production fix, this test failed with the exact reported consecutive
+delimiters exception (Gradle exit 1). After the fix, all 17 Java tests passed:
+the existing 16 plus this focused regression. All 9 worker tests also passed.
+
+Fresh forced offline `test buildExtension`, using the JDK 25/Ghidra 12.0 paths
+above, exited 0 with six actionable tasks executed. Fresh XML counts showed no
+failures, errors, or skips. Both ZIPs have zero cache entries; all 259 Python
+assets and 14 Java sources match. Packaged worker ping and service-interface
+checks passed, including absence of redundant service-registration references.
+Final JAR, extension ZIP, and source ZIP hashes and frozen handoff copies are
+retained with the external verification evidence.
+
+GUI registration of every action and normal tool save/close still require the
+separate owner's fresh stock-loader/managed-PluginTool fixture. No GUI was
+launched here, and no user preferences, installed extension, live Program,
+backend provider, or Ghidra database was exercised. No commit or push was made.
+
+## 2026-09-21: Real GUI service and deterministic worker verification
+
+The two production fixes above subsequently passed the MCP repository's isolated
+stock-loader fixture with two real CodeBrowser tools and synthetic Programs.
+The first passing baseline recorded 13 checkpoints. The expanded worker run
+recorded **16 passing checkpoints**, 27 in-process backend calls (including 10
+async status polls and 8 expected errors), and 12 owner-labelled database
+inspections. Actual Ghidra decompilation, CPython analysis, populated-cache
+retrieval, and opt-in review display all executed through the normal backend.
+
+The tested PseudoForge JAR SHA-256 was
+`663700643CB1074ED0475C717BE8D7196C45917C8D6EB9B587B7C7EBEB2997FC`;
+the frozen source ZIP was
+`9A2A69F2080C33A97D5F6434D6678A9EF3E094A242C5085BFD2CE7BB36F5AF70`.
+The worker ran in a fresh owned no-pip virtual environment with user/system site
+packages disabled. The actual `allow_llm=false` request returned
+`llm_status=forced_deterministic`. No LLM, authentication, or transport operation
+was requested. This is application-state isolation, not hard network containment.
+
+The sole `.forge` artifact was 1,185 bytes beneath the owned fixture root;
+`export=false` produced no export bundle and `show=false` did not display it.
+Explicit subsequent show affected only the owning tool, and cache/show did not
+rewrite the artifact. Both synthetic Programs' modification numbers stayed
+unchanged. Owned cleanup assertions passed before native JVM exit 0; the runner
+also exited 0, with zero remaining job processes and no forced cleanup. Explicit
+fixture closure of retained DB/Lucene handles is not plugin-disposal-only proof.
+
+Evidence is retained in the sibling MCP repository under
+`build/gui-service-smoke-cece1140-8882-4405-90c8-e3884503b749/output/`, particularly
+`verification.json`, `results.json`, `process-exit.json`, and `parent-audit.json`.
+Its `docs/GUI_SERVICE_SMOKE.md` records the prior real failures and a separately
+corrected fixture JSON-envelope parsing failure rather than relabeling them as
+successful runs. The 17 Java and nine worker tests above remain the unit/build
+evidence for this unchanged production JAR.
+
+This establishes the exercised shared-loader paths, not restricted-loader
+compatibility, real-provider setup, transport, cancellation stress, or throughput.
+No installed extension, live user project, credential, or preference was changed.
+A documentation-only package refresh may have a new ZIP hash while preserving
+the exact verified JAR and source ZIP; its manifest is separate from runtime
+evidence. Source publication is separate from installation authorization.
